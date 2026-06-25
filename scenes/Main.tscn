@@ -3,6 +3,10 @@
 [ext_resource type="Script" uid="uid://ct5g05rpdbrm2" path="res://scripts/Arena.gd" id="1_elqb8"]
 [ext_resource type="Script" uid="uid://dip5li4xlx317" path="res://scripts/Main.gd" id="1_rvslj"]
 
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_ab2n8"]
+bounce = 0.4
+friction = 0.0
+
 [node name="Main" type="Node2D" unique_id=1350427307]
 script = ExtResource("1_rvslj")
 
@@ -14,10 +18,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.06, 0.06, 0.12, 1.0)
-
-[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_ab2n8"]
-bounce = 0.4
-friction = 0.0
 
 [node name="Arena" type="StaticBody2D" parent="." unique_id=778459836]
 physics_material_override = SubResource("PhysicsMaterial_ab2n8")

@@ -1,9 +1,10 @@
 extends RigidBody2D
 
 @export var max_spin: float = 600.0
-@export var spin_decay: float = 18.0
+@export var spin_decay: float = 12.0
 @export var move_force: float = 400.0
 @export var boost_amount: float = 120.0
+@export var move_spin_cost: float = 10.0
 
 var spin_speed: float = 500.0
 var is_dead: bool = false
@@ -50,12 +51,12 @@ func _make_trail_material():
 func _physics_process(delta):
 	if is_dead:
 		return
-	_handle_movement()
+	_handle_movement(delta)
 	_decay_spin(delta)
 	_rotate_visual(delta)
 	_check_death()
 
-func _handle_movement():
+func _handle_movement(delta):
 	var dir = Vector2.ZERO
 	if Input.is_action_pressed("ui_right") or Input.is_key_pressed(KEY_D):
 		dir.x += 1
@@ -67,7 +68,7 @@ func _handle_movement():
 		dir.y -= 1
 	if dir != Vector2.ZERO:
 		apply_central_force(dir.normalized() * move_force)
-		spin_speed -= 2.0
+		spin_speed -= move_spin_cost * delta
 
 func _decay_spin(delta):
 	spin_speed -= spin_decay * delta

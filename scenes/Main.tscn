@@ -15,7 +15,12 @@ anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.06, 0.06, 0.12, 1.0)
 
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_ab2n8"]
+bounce = 0.4
+friction = 0.0
+
 [node name="Arena" type="StaticBody2D" parent="." unique_id=778459836]
+physics_material_override = SubResource("PhysicsMaterial_ab2n8")
 script = ExtResource("1_elqb8")
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Arena" unique_id=1207533316]

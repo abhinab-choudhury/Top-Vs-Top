@@ -6,7 +6,12 @@
 [sub_resource type="CircleShape2D" id="CircleShape2D_ydr75"]
 radius = 27.0
 
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_et8q3"]
+bounce = 0.4
+friction = 0.0
+
 [node name="EnemyTop" type="RigidBody2D" unique_id=1833388676 groups=["tops"]]
+physics_material_override = SubResource("PhysicsMaterial_et8q3")
 gravity_scale = 0.0
 continuous_cd = 1
 contact_monitor = true

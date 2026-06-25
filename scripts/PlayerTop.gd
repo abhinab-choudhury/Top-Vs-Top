@@ -55,13 +55,13 @@ func _setup_spin_ring():
 		pts.append(Vector2(w / 2, h / 2))
 		pts.append(Vector2(-w / 2, h / 2))
 		dot.polygon = pts
-		dot.color = Color(1, 1, 1, 0.5)
+		dot.color = Color(1, 1, 1, 0.3)
 		dot.position = Vector2(cos(a), sin(a)) * ring_r
 		dot.rotation = a
 		spin_ring.add_child(dot)
-		var tween = create_tween().set_loops().set_delay(i * 0.04)
-		tween.tween_property(dot, "modulate:a", 0.15, 0.5)
-		tween.tween_property(dot, "modulate:a", 0.6, 0.5)
+		var tween = create_tween().set_loops()
+		tween.tween_property(dot, "modulate:a", 0.7, 0.4)
+		tween.tween_property(dot, "modulate:a", 0.2, 0.4)
 	var rtween = create_tween().set_loops()
 	rtween.tween_property(spin_ring, "rotation", TAU, 1.0)
 

@@ -43,13 +43,13 @@ func _ready():
 	bgm_player.play()
 
 func _init_sounds():
-	for name in ["hit", "player_death", "enemy_death", "low_spin", "wave_clear", "wave_start"]:
+	for snd in ["hit", "player_death", "enemy_death", "low_spin", "wave_clear", "wave_start"]:
 		var p = AudioStreamPlayer.new()
-		p.name = name
-		p.stream = load("res://assets/" + name + ".wav")
+		p.name = snd
+		p.stream = load("res://assets/" + snd + ".wav")
 		p.bus = &"Master"
 		add_child(p)
-		sounds[name] = p
+		sounds[snd] = p
 
 	bgm_player = AudioStreamPlayer.new()
 	bgm_player.name = "BGM"
@@ -57,8 +57,8 @@ func _init_sounds():
 	bgm_player.bus = &"Master"
 	add_child(bgm_player)
 
-func play_sfx(name: String):
-	var p = sounds.get(name) as AudioStreamPlayer
+func play_sfx(snd: String):
+	var p = sounds.get(snd) as AudioStreamPlayer
 	if p:
 		p.pitch_scale = randf_range(0.9, 1.1)
 		p.play()
@@ -154,7 +154,7 @@ func _start_wave():
 	_show_wave_notification("Wave %d" % wave)
 
 	var recovery = max(0.6, 1.0 - (wave - 1) * 0.04)
-	var enemy_count = 1 + floori((wave - 1) / 2)
+	var enemy_count = 1 + floori((wave - 1) / 2.0)
 	var enemy_spin = 480.0 + (wave - 1) * 40.0
 	var enemy_force = 350.0 + (wave - 1) * 25.0
 	var enemy_decay = max(6.0, 12.0 - (wave - 1) * 1.0)

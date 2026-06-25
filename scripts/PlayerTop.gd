@@ -63,7 +63,7 @@ func _setup_spin_ring():
 		tween.tween_property(dot, "modulate:a", 0.15, 0.5)
 		tween.tween_property(dot, "modulate:a", 0.6, 0.5)
 	var rtween = create_tween().set_loops()
-	rtween.tween_property(spin_ring, "rotation", TAU, 1.0).set_ease(Tween.EASE_LINEAR)
+	rtween.tween_property(spin_ring, "rotation", TAU, 1.0)
 
 func _setup_spin_sound():
 	spin_sfx.stream = load("res://assets/spin_loop.wav")

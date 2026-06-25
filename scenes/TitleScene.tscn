@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://title_scene_main"]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/TitleScreen.gd" id="1_title"]
 
@@ -6,7 +6,6 @@
 script = ExtResource("1_title")
 
 [node name="Background" type="ColorRect" parent="."]
-layout_mode = 0
 anchors_preset = 15
 anchor_left = 0.0
 anchor_top = 0.0
@@ -16,12 +15,10 @@ offset_left = 0.0
 offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 0.0
-color = Color(0.05, 0.05, 0.1)
+color = Color(0.06, 0.06, 0.12, 1.0)
 mouse_filter = 2
 
 [node name="TitleLabel" type="Label" parent="."]
-layout_mode = 0
-anchors_preset = 0
 offset_left = 240.0
 offset_top = 200.0
 offset_right = 1040.0
@@ -32,8 +29,6 @@ vertical_alignment = 1
 text = "TOP VS TOP ARENA"
 
 [node name="SubtitleLabel" type="Label" parent="."]
-layout_mode = 0
-anchors_preset = 0
 offset_left = 440.0
 offset_top = 310.0
 offset_right = 840.0
@@ -42,11 +37,9 @@ theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 vertical_alignment = 1
 text = "Spin or Die"
-modulate = Color(1.0, 0.85, 0.1)
+modulate = Color(1.0, 0.85, 0.1, 1.0)
 
 [node name="PlayButton" type="Button" parent="."]
-layout_mode = 0
-anchors_preset = 0
 offset_left = 540.0
 offset_top = 400.0
 offset_right = 740.0
@@ -55,8 +48,6 @@ text = "PLAY"
 theme_override_font_sizes/font_size = 28
 
 [node name="CreditsLabel" type="Label" parent="."]
-layout_mode = 0
-anchors_preset = 0
 offset_left = 440.0
 offset_top = 650.0
 offset_right = 840.0
@@ -64,4 +55,4 @@ offset_bottom = 690.0
 horizontal_alignment = 1
 vertical_alignment = 1
 text = "Made with Godot 4"
-modulate = Color(0.4, 0.4, 0.5)
+modulate = Color(0.4, 0.4, 0.5, 1.0)

@@ -25,7 +25,6 @@ var spin_bar_pulse_tween: Tween = null
 func _ready():
 	game_over_screen.visible = false
 	wave_notification.visible = false
-	restart_button.pressed.connect(_on_restart_button_pressed)
 	_start_wave()
 
 func _process(_delta):

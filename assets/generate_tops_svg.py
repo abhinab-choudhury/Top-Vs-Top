@@ -1,96 +1,110 @@
 #!/usr/bin/env python3
-"""Generate top-down spinning top SVG sprites with blade protrusions."""
+"""Generate spinning top SVGs that look like they're spinning very fast.
+
+Uses motion-blur ghost blades, speed arcs, and a sharp center hub."""
 
 import math
 
 SVG_TPL = '''<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-32 -32 64 64" width="64" height="64">
-  <defs>
-    {defs}
-  </defs>
   {elements}
 </svg>'''
 
-R = 22  # base radius
-BLADE_LEN = 10  # how far blades extend past the circle
-BLADE_W = 7   # half-width of each blade at the tip
+R = 22
+BLADE_LEN = 10
 
 
-def blade_path(cx, cy, angle):
-    """One triangular blade centered at `angle` degrees, radiating outward."""
-    a = math.radians(angle)
-    # base: two points on the circle
-    spread = 0.35  # angular half-spread at base (radians)
-    bx1 = cx + R * math.cos(a - spread)
-    by1 = cy + R * math.sin(a - spread)
-    bx2 = cx + R * math.cos(a + spread)
-    by2 = cy + R * math.sin(a + spread)
-    # tip
-    tx = cx + (R + BLADE_LEN) * math.cos(a)
-    ty = cy + (R + BLADE_LEN) * math.sin(a)
-    # inset toward center for a sharper look
-    inset = 0.85
+def blade_path(cx, cy, angle_deg, r=R, blade_len=BLADE_LEN):
+    a = math.radians(angle_deg)
+    spread = 0.35
+    bx1 = cx + r * math.cos(a - spread)
+    by1 = cy + r * math.sin(a - spread)
+    bx2 = cx + r * math.cos(a + spread)
+    by2 = cy + r * math.sin(a + spread)
+    tx = cx + (r + blade_len) * math.cos(a)
+    ty = cy + (r + blade_len) * math.sin(a)
     return f"M {bx1:.1f} {by1:.1f} L {tx:.1f} {ty:.1f} L {bx2:.1f} {by2:.1f} Z"
 
 
-def make_top(name, blade_count, body_color, blade_color, accent_color):
-    cx, cy = 0, 0
+def make_top(blade_count, body_color, blade_color, accent_color):
     elements = []
-
-    # --- outer glow ring (subtle) ---
-    elements.append(
-        f'  <circle cx="0" cy="0" r="{R + BLADE_LEN + 2}" '
-        f'fill="none" stroke="{accent_color}" stroke-width="0.8" opacity="0.3"/>'
-    )
-
-    # --- blades ---
     gap = 360.0 / blade_count
-    for i in range(blade_count):
-        angle = gap * i - 45  # offset so blades align nicely
-        d = blade_path(cx, cy, angle)
+
+    # --- speed rings (motion arcs around the edge) ---
+    for radius in [R + BLADE_LEN + 1, R + BLADE_LEN + 4]:
+        dash_arcs = []
+        for i in range(12):
+            a0 = math.radians(i * 30 + 4)
+            a1 = math.radians(i * 30 + 24)
+            large = 1 if a1 - a0 > math.pi else 0
+            x0 = radius * math.cos(a0)
+            y0 = radius * math.sin(a0)
+            x1 = radius * math.cos(a1)
+            y1 = radius * math.sin(a1)
+            dash_arcs.append(
+                f'M {x0:.1f} {y0:.1f} A {radius} {radius} 0 {large} 1 {x1:.1f} {y1:.1f}'
+            )
         elements.append(
-            f'  <path d="{d}" fill="{blade_color}" stroke="{body_color}" stroke-width="0.5"/>'
+            f'  <path d="{" ".join(dash_arcs)}" fill="none" '
+            f'stroke="{accent_color}" stroke-width="0.6" opacity="0.25"/>'
         )
 
-    # --- main body (circle) ---
+    # --- ghost blades (motion blur - trailing copies) ---
+    # 3 ghost layers at increasing offsets and decreasing opacity
+    ghost_offsets = [(6, 0.18), (12, 0.10), (18, 0.05), (-6, 0.12), (-12, 0.06)]
+    for offset, opac in ghost_offsets:
+        for i in range(blade_count):
+            angle = gap * i + offset
+            d = blade_path(0, 0, angle)
+            elements.append(
+                f'  <path d="{d}" fill="{blade_color}" opacity="{opac}" '
+                f'stroke="none"/>'
+            )
+
+    # --- main blades (slightly transparent to blend with ghosts) ---
+    for i in range(blade_count):
+        angle = gap * i
+        d = blade_path(0, 0, angle)
+        elements.append(
+            f'  <path d="{d}" fill="{blade_color}" opacity="0.85" '
+            f'stroke="{body_color}" stroke-width="0.6"/>'
+        )
+
+    # --- main body circle (slightly blurred edge) ---
     elements.append(
         f'  <circle cx="0" cy="0" r="{R}" fill="{body_color}" '
-        f'stroke="{blade_color}" stroke-width="1.0"/>'
+        f'stroke="{blade_color}" stroke-width="0.8" opacity="0.95"/>'
     )
 
-    # --- inner ring groove ---
+    # --- blur ring around body ---
+    elements.append(
+        f'  <circle cx="0" cy="0" r="{R + 2}" fill="none" '
+        f'stroke="{blade_color}" stroke-width="0.8" opacity="0.15"/>'
+    )
+
+    # --- inner groove ring (sharp) ---
     elements.append(
         f'  <circle cx="0" cy="0" r="{R * 0.55}" fill="none" '
-        f'stroke="{accent_color}" stroke-width="1.2" opacity="0.7"/>'
+        f'stroke="{accent_color}" stroke-width="1.0" opacity="0.5"/>'
     )
 
-    # --- center hub ---
+    # --- center hub (sharpest part) ---
     elements.append(
-        f'  <circle cx="0" cy="0" r="{R * 0.3}" fill="{accent_color}" '
-        f'stroke="{blade_color}" stroke-width="0.8"/>'
+        f'  <circle cx="0" cy="0" r="{R * 0.28}" fill="{accent_color}" '
+        f'stroke="{blade_color}" stroke-width="0.6"/>'
     )
 
-    # --- center dot (spindle) ---
+    # --- center spindle dot ---
     elements.append(
-        f'  <circle cx="0" cy="0" r="{R * 0.12}" fill="#ffffff" opacity="0.8"/>'
+        f'  <circle cx="0" cy="0" r="{R * 0.10}" fill="#ffffff" opacity="0.9"/>'
     )
 
-    # --- spin marker: small notch on outer ring edge ---
-    for i in range(blade_count):
-        angle = math.radians(gap * i)
-        nx = (R + 1) * math.cos(angle)
-        ny = (R + 1) * math.sin(angle)
-        elements.append(
-            f'  <circle cx="{nx:.1f}" cy="{ny:.1f}" r="1.5" fill="{accent_color}" opacity="0.9"/>'
-        )
-
-    return SVG_TPL.format(defs='', elements='\n  '.join(elements))
+    return SVG_TPL.format(elements='\n  '.join(elements))
 
 
 def main():
-    # Player: cool blue
     svg_player = make_top(
-        name="player", blade_count=4,
+        blade_count=4,
         body_color="#1a4a7a",
         blade_color="#4499ff",
         accent_color="#88ddff",
@@ -99,9 +113,8 @@ def main():
         f.write(svg_player)
     print("Generated top_player.svg")
 
-    # Enemy: aggressive red
     svg_enemy = make_top(
-        name="enemy", blade_count=4,
+        blade_count=4,
         body_color="#7a1a1a",
         blade_color="#ff4444",
         accent_color="#ff8844",

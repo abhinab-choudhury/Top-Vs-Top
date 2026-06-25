@@ -42,7 +42,6 @@ func _physics_process(delta):
 		return
 	_handle_movement(delta)
 	_decay_spin(delta)
-	_rotate_visual(delta)
 	_check_death()
 
 func _handle_movement(delta):
@@ -62,10 +61,6 @@ func _handle_movement(delta):
 func _decay_spin(delta):
 	spin_speed -= spin_decay * delta
 	spin_speed = max(spin_speed, 0)
-
-func _rotate_visual(delta):
-	var visual_speed = 90.0 + spin_speed * 1.5
-	top_visual.rotation += deg_to_rad(visual_speed) * delta
 
 func _check_death():
 	if spin_speed <= 0:

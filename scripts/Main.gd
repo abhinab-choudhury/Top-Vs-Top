@@ -25,7 +25,7 @@ var enemies_alive: int = 0
 var enemy_index: int = 0
 var player: Node2D = null
 var arena_center = Vector2(0, 0)
-var arena_radius = 360.0
+var arena_radius = 260.0
 var spin_label_pulse_tween: Tween = null
 
 var sounds: Dictionary = {}
@@ -338,7 +338,7 @@ func _spawn_ambient_particles():
 func _make_ambient_material():
 	var mat = ParticleProcessMaterial.new()
 	mat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	mat.emission_sphere_radius = 380.0
+	mat.emission_sphere_radius = 280.0
 	mat.initial_velocity_min = 2.0
 	mat.initial_velocity_max = 8.0
 	mat.gravity = Vector3.ZERO

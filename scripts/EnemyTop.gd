@@ -92,6 +92,12 @@ func _on_body_entered(body):
 		apply_torque_impulse(randf_range(-3000, 3000))
 		spin_speed -= 50
 		_hit_flash()
+	elif body.is_in_group("tops"):
+		var knock_dir = (position - body.position).normalized()
+		apply_central_impulse(knock_dir * 300)
+		apply_torque_impulse(randf_range(-1500, 1500))
+		spin_speed -= 20
+		_hit_flash()
 
 func _hit_flash():
 	var tween = create_tween()

@@ -11,12 +11,16 @@ var is_dead: bool = false
 
 @onready var trail = $Trail
 @onready var top_visual = $Sprite2D
+@onready var spin_ring: Node2D = $SpinRing
+@onready var spin_sfx: AudioStreamPlayer = $SpinSfx
 
 signal player_died
 signal player_hit
 
 func _ready():
 	_setup_trail()
+	_setup_spin_ring()
+	_setup_spin_sound()
 
 func _setup_trail():
 	trail.emitting = true
@@ -36,6 +40,35 @@ func _make_trail_material():
 	mat.scale_max = 8.0
 	mat.color = Color(0.3, 0.7, 1.0, 0.6)
 	return mat
+
+func _setup_spin_ring():
+	var count = 10
+	var ring_r = 28.0
+	for i in range(count):
+		var a = (2.0 * PI * i) / count
+		var dot = Polygon2D.new()
+		var pts = PackedVector2Array()
+		var w = 3.0
+		var h = 1.5
+		pts.append(Vector2(-w / 2, -h / 2))
+		pts.append(Vector2(w / 2, -h / 2))
+		pts.append(Vector2(w / 2, h / 2))
+		pts.append(Vector2(-w / 2, h / 2))
+		dot.polygon = pts
+		dot.color = Color(1, 1, 1, 0.5)
+		dot.position = Vector2(cos(a), sin(a)) * ring_r
+		dot.rotation = a
+		spin_ring.add_child(dot)
+		var tween = create_tween().set_loops().set_delay(i * 0.04)
+		tween.tween_property(dot, "modulate:a", 0.15, 0.5)
+		tween.tween_property(dot, "modulate:a", 0.6, 0.5)
+	var rtween = create_tween().set_loops()
+	rtween.tween_property(spin_ring, "rotation", TAU, 1.0).set_ease(Tween.EASE_LINEAR)
+
+func _setup_spin_sound():
+	spin_sfx.stream = load("res://assets/spin_loop.wav")
+	spin_sfx.volume_db = -18
+	spin_sfx.play()
 
 func _physics_process(delta):
 	if is_dead:
@@ -72,6 +105,8 @@ func _die():
 	is_dead = true
 	_explode()
 	trail.emitting = false
+	spin_sfx.stop()
+	spin_ring.visible = false
 	emit_signal("player_died")
 	var tween = create_tween()
 	tween.tween_property(top_visual, "modulate", Color.RED, 0.15)

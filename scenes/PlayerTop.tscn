@@ -26,6 +26,10 @@ shape = SubResource("CircleShape2D_h2hfr")
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture = ExtResource("2_kef5m")
 
+[node name="SpinRing" type="Node2D" parent="."]
+
+[node name="SpinSfx" type="AudioStreamPlayer" parent="."]
+
 [node name="Trail" type="GPUParticles2D" parent="." unique_id=1825687514]
 
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]

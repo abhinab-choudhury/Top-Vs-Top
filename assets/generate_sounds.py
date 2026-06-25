@@ -213,6 +213,24 @@ def gen_bgm():
     write_wav("bgm.wav", samples)
 
 
+def gen_spin_loop():
+    """Gentle spinning whoosh — soft filtered hum, very quiet."""
+    dur = 0.8
+    n = int(SAMPLE_RATE * dur)
+    samples = []
+    for i in range(n):
+        t = i / SAMPLE_RATE
+        # soft tone with slight wobble
+        v = sine(160 + sine(5.5, t) * 20, t) * 0.06
+        # add a whisper of noise
+        v += noise() * 0.02
+        # gentle fade-in/out loop points
+        env = min(1.0, t / 0.05) * min(1.0, (dur - t) / 0.05)
+        v *= env
+        samples.append(v)
+    write_wav("spin_loop.wav", samples)
+
+
 def main():
     print("Generating sound effects for Top vs Top Arena...")
     gen_hit()
@@ -222,6 +240,7 @@ def main():
     gen_low_spin_warning()
     gen_wave_clear()
     gen_wave_start()
+    gen_spin_loop()
     gen_bgm()
     print("Done! Import .wav files from Godot's FileSystem dock.")
 

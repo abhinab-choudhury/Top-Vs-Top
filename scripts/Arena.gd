@@ -40,4 +40,4 @@ func _build_arena():
 	# Collision wall
 	var col = $CollisionPolygon2D
 	col.polygon = points
-	col.build_mode = CollisionPolygon2D.BUILD_SOLIDS
+	col.build_mode = CollisionPolygon2D.BUILD_SEGMENTS

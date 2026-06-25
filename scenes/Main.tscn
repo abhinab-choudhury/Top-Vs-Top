@@ -112,5 +112,6 @@ text = "RESTART"
 theme_override_font_sizes/font_size = 24
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=736094012]
+enabled = true
 
 [connection signal="pressed" from="UI/GameOverScreen/RestartButton" to="." method="_on_restart_button_pressed"]

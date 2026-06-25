@@ -109,6 +109,13 @@ func _hit_flash():
 	var tween = create_tween()
 	tween.tween_property(top_visual, "color", Color.WHITE, 0.0)
 	tween.tween_property(top_visual, "color", original_color, 0.05)
+	_jiggle()
+
+func _jiggle():
+	var tween = create_tween()
+	tween.tween_property(top_visual, "scale", Vector2(1.3, 0.7), 0.05)
+	tween.tween_property(top_visual, "scale", Vector2(0.9, 1.1), 0.05)
+	tween.tween_property(top_visual, "scale", Vector2(1.0, 1.0), 0.05)
 
 func _explode():
 	var explosion = CPUParticles2D.new()

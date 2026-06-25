@@ -3,60 +3,98 @@ extends Node2D
 const PlayerScene = preload("res://scenes/PlayerTop.tscn")
 const EnemyScene = preload("res://scenes/EnemyTop.tscn")
 const PickupScene = preload("res://scenes/SpinPickup.tscn")
+const SavePath = "user://highscore.cfg"
 
-@onready var spin_bar = $UI/SpinBar
+@onready var spin_label = $UI/SpinLabel
 @onready var score_label = $UI/ScoreLabel
+@onready var high_score_label = $UI/HighScoreLabel
 @onready var wave_label = $UI/WaveLabel
 @onready var wave_notification = $UI/WaveNotification
 @onready var game_over_screen = $UI/GameOverScreen
 @onready var game_over_label = $UI/GameOverScreen/GameOverLabel
 @onready var restart_button = $UI/GameOverScreen/RestartButton
+@onready var title_button = $UI/GameOverScreen/TitleButton
 @onready var game_layer = $GameLayer
 @onready var camera = $Camera2D
 @onready var low_health_vignette = $UI/LowHealthVignette
-var sound: Node = null
 
 var score: int = 0
+var high_score: int = 0
 var wave: int = 1
 var enemies_alive: int = 0
 var player: Node2D = null
 var arena_center = Vector2(0, 0)
 var arena_radius = 260.0
-var spin_bar_pulse_tween: Tween = null
+var spin_label_pulse_tween: Tween = null
+
+var sounds: Dictionary = {}
+var bgm_player: AudioStreamPlayer = null
 
 func _ready():
 	game_over_screen.visible = false
 	wave_notification.visible = false
-	var sg = preload("res://scripts/SoundGenerator.gd").new()
-	sg.name = "SoundGenerator"
-	add_child(sg)
-	sound = sg
+	_load_high_score()
+	high_score_label.text = "BEST: %d" % high_score
+	_init_sounds()
 	_spawn_ambient_particles()
 	_start_wave()
+	bgm_player.play()
+
+func _init_sounds():
+	for name in ["hit", "pickup", "player_death", "enemy_death", "low_spin", "wave_clear", "wave_start"]:
+		var p = AudioStreamPlayer.new()
+		p.name = name
+		p.stream = load("res://assets/" + name + ".wav")
+		p.bus = &"Master"
+		add_child(p)
+		sounds[name] = p
+
+	bgm_player = AudioStreamPlayer.new()
+	bgm_player.name = "BGM"
+	bgm_player.stream = load("res://assets/bgm.wav")
+	bgm_player.bus = &"Master"
+	add_child(bgm_player)
+
+func play_sfx(name: String):
+	var p = sounds.get(name) as AudioStreamPlayer
+	if p:
+		p.pitch_scale = randf_range(0.9, 1.1)
+		p.play()
 
 func _process(_delta):
 	_update_ui()
 
 func _update_ui():
 	if player and is_instance_valid(player):
-		spin_bar.value = player.spin_speed
+		var sp = int(player.spin_speed)
+		spin_label.text = "SPIN: %d" % sp
 		if player.spin_speed < 150:
-			spin_bar.modulate = Color.RED
-			_start_spin_bar_pulse()
+			spin_label.modulate = Color.RED
+			_start_spin_label_pulse()
 			_show_vignette()
-			sound.set_low_spin_warning(true)
+			_start_low_spin_loop()
 		elif player.spin_speed < 300:
-			spin_bar.modulate = Color.YELLOW
-			_stop_spin_bar_pulse()
+			spin_label.modulate = Color.YELLOW
+			_stop_spin_label_pulse()
 			_hide_vignette()
-			sound.set_low_spin_warning(false)
+			_stop_low_spin_loop()
 		else:
-			spin_bar.modulate = Color.GREEN
-			_stop_spin_bar_pulse()
+			spin_label.modulate = Color.GREEN
+			_stop_spin_label_pulse()
 			_hide_vignette()
-			sound.set_low_spin_warning(false)
+			_stop_low_spin_loop()
 	score_label.text = "Score: %d" % score
 	wave_label.text = "Wave %d" % wave
+
+func _start_low_spin_loop():
+	var p = sounds.get("low_spin") as AudioStreamPlayer
+	if p and not p.playing:
+		p.play()
+
+func _stop_low_spin_loop():
+	var p = sounds.get("low_spin") as AudioStreamPlayer
+	if p and p.playing:
+		p.stop()
 
 func _show_vignette():
 	if low_health_vignette.modulate.a < 0.3:
@@ -68,21 +106,33 @@ func _hide_vignette():
 		var tween = create_tween()
 		tween.tween_property(low_health_vignette, "modulate", Color(0.8, 0.0, 0.0, 0.0), 0.3)
 
-func _start_spin_bar_pulse():
-	if spin_bar_pulse_tween and spin_bar_pulse_tween.is_running():
+func _start_spin_label_pulse():
+	if spin_label_pulse_tween and spin_label_pulse_tween.is_running():
 		return
-	spin_bar_pulse_tween = create_tween().set_loops()
-	spin_bar_pulse_tween.tween_property(spin_bar, "scale", Vector2(1.03, 1.03), 0.25)
-	spin_bar_pulse_tween.tween_property(spin_bar, "scale", Vector2(1.0, 1.0), 0.25)
+	spin_label_pulse_tween = create_tween().set_loops()
+	spin_label_pulse_tween.tween_property(spin_label, "scale", Vector2(1.05, 1.05), 0.25)
+	spin_label_pulse_tween.tween_property(spin_label, "scale", Vector2(1.0, 1.0), 0.25)
 
-func _stop_spin_bar_pulse():
-	if spin_bar_pulse_tween and spin_bar_pulse_tween.is_running():
-		spin_bar_pulse_tween.kill()
-		spin_bar_pulse_tween = null
-		spin_bar.scale = Vector2.ONE
+func _stop_spin_label_pulse():
+	if spin_label_pulse_tween and spin_label_pulse_tween.is_running():
+		spin_label_pulse_tween.kill()
+		spin_label_pulse_tween = null
+		spin_label.scale = Vector2.ONE
+
+func _load_high_score():
+	var cfg = ConfigFile.new()
+	if cfg.load(SavePath) == OK:
+		high_score = cfg.get_value("score", "high", 0)
+
+func _save_high_score():
+	if score > high_score:
+		high_score = score
+		var cfg = ConfigFile.new()
+		cfg.set_value("score", "high", high_score)
+		cfg.save(SavePath)
 
 func _start_wave():
-	sound.play("wave_start")
+	play_sfx("wave_start")
 	wave_label.text = "Wave %d" % wave
 	_show_wave_notification("Wave %d" % wave)
 
@@ -109,7 +159,7 @@ func _start_wave():
 
 func _on_player_hit():
 	_screen_shake(8, 6)
-	sound.play("hit")
+	play_sfx("hit")
 
 func _spawn_enemy():
 	var enemy = EnemyScene.instantiate()
@@ -132,7 +182,7 @@ func _spawn_pickup():
 	var dist = randf_range(60, arena_radius - 50)
 	pickup.position = arena_center + Vector2(cos(angle), sin(angle)) * dist
 	game_layer.add_child(pickup)
-	pickup.collected.connect(func(): sound.play("pickup"))
+	pickup.collected.connect(func(): play_sfx("pickup"))
 
 func _on_enemy_died(enemy):
 	var points = 100 * wave
@@ -140,7 +190,7 @@ func _on_enemy_died(enemy):
 	enemies_alive -= 1
 	_show_score_popup(enemy.position, points)
 	_show_shockwave(enemy.position)
-	sound.play("enemy_death")
+	play_sfx("enemy_death")
 	_spawn_pickup()
 	if enemies_alive <= 0:
 		_next_wave()
@@ -162,7 +212,7 @@ func _show_shockwave(pos: Vector2):
 	tween.tween_callback(ring.queue_free)
 
 func _next_wave():
-	sound.play("wave_clear")
+	play_sfx("wave_clear")
 	_show_wave_notification("WAVE CLEAR!")
 	await get_tree().create_timer(1.5).timeout
 	wave += 1
@@ -183,12 +233,16 @@ func _clear_pickups():
 			child.queue_free()
 
 func _on_player_died():
-	sound.play("player_death")
+	play_sfx("player_death")
+	_save_high_score()
 	_show_game_over()
 
 func _show_game_over():
 	game_over_screen.visible = true
-	game_over_label.text = "GAME OVER\nScore: %d\nWave: %d" % [score, wave]
+	_stop_low_spin_loop()
+	bgm_player.stop()
+	var best = max(score, high_score)
+	game_over_label.text = "GAME OVER\nScore: %d\nWave: %d\nBest: %d" % [score, wave, best]
 	_screen_shake(15, 10)
 
 func _screen_shake(intensity: float = 15.0, frames: int = 10):
@@ -245,3 +299,6 @@ func _make_ambient_material():
 
 func _on_restart_button_pressed():
 	get_tree().reload_current_scene()
+
+func _on_title_button_pressed():
+	get_tree().change_scene_to_file("res://scenes/TitleScene.tscn")

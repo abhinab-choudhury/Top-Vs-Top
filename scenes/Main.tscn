@@ -26,17 +26,20 @@ script = ExtResource("1_elqb8")
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=562257993]
 
-[node name="SpinBar" type="ProgressBar" parent="UI" unique_id=631605873]
+[node name="SpinLabel" type="Label" parent="UI" unique_id=631605873]
 layout_mode = 0
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -200.0
+offset_left = -100.0
 offset_top = -60.0
-offset_right = 200.0
+offset_right = 100.0
 offset_bottom = -30.0
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 28
 
 [node name="ScoreLabel" type="Label" parent="UI" unique_id=1165649848]
 layout_mode = 0
@@ -51,6 +54,21 @@ offset_right = 120.0
 offset_bottom = 40.0
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="HighScoreLabel" type="Label" parent="UI" unique_id=1165649849]
+layout_mode = 0
+anchors_preset = 10
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -160.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = 40.0
+horizontal_alignment = 2
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.6, 0.6, 0.7, 1.0)
 
 [node name="WaveLabel" type="Label" parent="UI" unique_id=1066647286]
 layout_mode = 0
@@ -111,6 +129,16 @@ offset_bottom = 440.0
 text = "RESTART"
 theme_override_font_sizes/font_size = 24
 
+[node name="TitleButton" type="Button" parent="UI/GameOverScreen" unique_id=1352792343]
+layout_mode = 0
+anchors_preset = 0
+offset_left = 540.0
+offset_top = 460.0
+offset_right = 740.0
+offset_bottom = 520.0
+text = "TITLE"
+theme_override_font_sizes/font_size = 24
+
 [node name="LowHealthVignette" type="ColorRect" parent="UI"]
 anchors_preset = 15
 anchor_left = 0.0
@@ -123,3 +151,4 @@ color = Color(0.8, 0.0, 0.0, 0.0)
 [node name="Camera2D" type="Camera2D" parent="." unique_id=736094012]
 
 [connection signal="pressed" from="UI/GameOverScreen/RestartButton" to="." method="_on_restart_button_pressed"]
+[connection signal="pressed" from="UI/GameOverScreen/TitleButton" to="." method="_on_title_button_pressed"]

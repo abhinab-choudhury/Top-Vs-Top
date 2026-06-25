@@ -56,3 +56,14 @@ horizontal_alignment = 1
 vertical_alignment = 1
 text = "Made with Godot 4"
 modulate = Color(0.4, 0.4, 0.5, 1.0)
+
+[node name="HighScoreLabel" type="Label" parent="."]
+offset_left = 440.0
+offset_top = 590.0
+offset_right = 840.0
+offset_bottom = 640.0
+horizontal_alignment = 1
+vertical_alignment = 1
+text = ""
+theme_override_font_sizes/font_size = 20
+modulate = Color(1.0, 0.85, 0.1, 1.0)

@@ -86,7 +86,7 @@ func _die():
 	tween.tween_callback(queue_free)
 
 func _on_body_entered(body):
-	if body.is_in_group("tops"):
+	if body.is_in_group("player"):
 		var knock_dir = (position - body.position).normalized()
 		apply_central_impulse(knock_dir * 200)
 		spin_speed -= 50

@@ -8,27 +8,15 @@ extends RigidBody2D
 
 var spin_speed: float = 500.0
 var is_dead: bool = false
-var original_color: Color
 
 @onready var trail = $Trail
-@onready var top_visual = $Polygon2D
+@onready var top_visual = $Sprite2D
 
 signal player_died
 signal player_hit
 
 func _ready():
-	_draw_top_shape()
 	_setup_trail()
-
-func _draw_top_shape():
-	var points = PackedVector2Array()
-	var steps = 24
-	for i in range(steps):
-		var a = (2.0 * PI * i) / steps
-		points.append(Vector2(cos(a), sin(a)) * 24.0)
-	top_visual.polygon = points
-	original_color = Color(0.2, 0.6, 1.0)
-	top_visual.color = original_color
 
 func _setup_trail():
 	trail.emitting = true
@@ -108,8 +96,8 @@ func _on_body_entered(body):
 
 func _hit_flash():
 	var tween = create_tween()
-	tween.tween_property(top_visual, "color", Color.WHITE, 0.0)
-	tween.tween_property(top_visual, "color", original_color, 0.05)
+	tween.tween_property(top_visual, "modulate", Color(3, 3, 3), 0.0)
+	tween.tween_property(top_visual, "modulate", Color.WHITE, 0.05)
 
 func _explode():
 	var explosion = CPUParticles2D.new()

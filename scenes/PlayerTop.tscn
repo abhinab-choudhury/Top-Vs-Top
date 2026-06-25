@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://3ftdo5gh82he"]
 
 [ext_resource type="Script" uid="uid://cw20ssjeuphew" path="res://scripts/PlayerTop.gd" id="1_1aw82"]
+[ext_resource type="Texture2D" path="res://assets/top_player.svg" id="2_kef5m"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_h2hfr"]
 radius = 27.166155
@@ -17,7 +18,8 @@ script = ExtResource("1_1aw82")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=717072282]
 shape = SubResource("CircleShape2D_h2hfr")
 
-[node name="Polygon2D" type="Polygon2D" parent="." unique_id=963378041]
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_kef5m")
 
 [node name="Trail" type="GPUParticles2D" parent="." unique_id=1825687514]
 

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-32 -32 64 64" width="64" height="64">
+  <defs>
+    
+  </defs>
+    <circle cx="0" cy="0" r="34" fill="none" stroke="#88ddff" stroke-width="0.8" opacity="0.3"/>
+    <path d="M 9.3 -19.9 L 22.6 -22.6 L 19.9 -9.3 Z" fill="#4499ff" stroke="#1a4a7a" stroke-width="0.5"/>
+    <path d="M 19.9 9.3 L 22.6 22.6 L 9.3 19.9 Z" fill="#4499ff" stroke="#1a4a7a" stroke-width="0.5"/>
+    <path d="M -9.3 19.9 L -22.6 22.6 L -19.9 9.3 Z" fill="#4499ff" stroke="#1a4a7a" stroke-width="0.5"/>
+    <path d="M -19.9 -9.3 L -22.6 -22.6 L -9.3 -19.9 Z" fill="#4499ff" stroke="#1a4a7a" stroke-width="0.5"/>
+    <circle cx="0" cy="0" r="22" fill="#1a4a7a" stroke="#4499ff" stroke-width="1.0"/>
+    <circle cx="0" cy="0" r="12.100000000000001" fill="none" stroke="#88ddff" stroke-width="1.2" opacity="0.7"/>
+    <circle cx="0" cy="0" r="6.6" fill="#88ddff" stroke="#4499ff" stroke-width="0.8"/>
+    <circle cx="0" cy="0" r="2.6399999999999997" fill="#ffffff" opacity="0.8"/>
+    <circle cx="23.0" cy="0.0" r="1.5" fill="#88ddff" opacity="0.9"/>
+    <circle cx="0.0" cy="23.0" r="1.5" fill="#88ddff" opacity="0.9"/>
+    <circle cx="-23.0" cy="0.0" r="1.5" fill="#88ddff" opacity="0.9"/>
+    <circle cx="-0.0" cy="-23.0" r="1.5" fill="#88ddff" opacity="0.9"/>
+</svg>

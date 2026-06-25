@@ -14,6 +14,7 @@ var original_color: Color
 @onready var top_visual = $Polygon2D
 
 signal player_died
+signal player_hit
 
 func _ready():
 	_draw_top_shape()
@@ -102,6 +103,7 @@ func _on_body_entered(body):
 		apply_central_impulse(knock_dir * 200)
 		spin_speed -= 40
 		_hit_flash()
+		emit_signal("player_hit")
 
 func _hit_flash():
 	var tween = create_tween()

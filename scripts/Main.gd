@@ -13,6 +13,7 @@ const PickupScene = preload("res://scenes/SpinPickup.tscn")
 @onready var restart_button = $UI/GameOverScreen/RestartButton
 @onready var game_layer = $GameLayer
 @onready var camera = $Camera2D
+@onready var low_health_vignette = $UI/LowHealthVignette
 
 var score: int = 0
 var wave: int = 1
@@ -25,6 +26,7 @@ var spin_bar_pulse_tween: Tween = null
 func _ready():
 	game_over_screen.visible = false
 	wave_notification.visible = false
+	_spawn_ambient_particles()
 	_start_wave()
 
 func _process(_delta):
@@ -36,14 +38,27 @@ func _update_ui():
 		if player.spin_speed < 150:
 			spin_bar.modulate = Color.RED
 			_start_spin_bar_pulse()
+			_show_vignette()
 		elif player.spin_speed < 300:
 			spin_bar.modulate = Color.YELLOW
 			_stop_spin_bar_pulse()
+			_hide_vignette()
 		else:
 			spin_bar.modulate = Color.GREEN
 			_stop_spin_bar_pulse()
+			_hide_vignette()
 	score_label.text = "Score: %d" % score
 	wave_label.text = "Wave %d" % wave
+
+func _show_vignette():
+	if low_health_vignette.modulate.a < 0.3:
+		var tween = create_tween()
+		tween.tween_property(low_health_vignette, "modulate", Color(0.8, 0.0, 0.0, 0.35), 0.3)
+
+func _hide_vignette():
+	if low_health_vignette.modulate.a > 0:
+		var tween = create_tween()
+		tween.tween_property(low_health_vignette, "modulate", Color(0.8, 0.0, 0.0, 0.0), 0.3)
 
 func _start_spin_bar_pulse():
 	if spin_bar_pulse_tween and spin_bar_pulse_tween.is_running():
@@ -68,6 +83,7 @@ func _start_wave():
 		player.add_to_group("player")
 		game_layer.add_child(player)
 		player.player_died.connect(_on_player_died)
+		player.player_hit.connect(_on_player_hit)
 	else:
 		player.position = arena_center
 		player.spin_speed = player.max_spin
@@ -81,6 +97,9 @@ func _start_wave():
 
 	for i in range(3):
 		_spawn_pickup()
+
+func _on_player_hit():
+	_screen_shake(8, 6)
 
 func _spawn_enemy():
 	var enemy = EnemyScene.instantiate()
@@ -109,9 +128,26 @@ func _on_enemy_died(enemy):
 	score += points
 	enemies_alive -= 1
 	_show_score_popup(enemy.position, points)
+	_show_shockwave(enemy.position)
 	_spawn_pickup()
 	if enemies_alive <= 0:
 		_next_wave()
+
+func _show_shockwave(pos: Vector2):
+	var ring = Polygon2D.new()
+	var pts = PackedVector2Array()
+	var segs = 32
+	for i in range(segs):
+		var a = (2 * PI * i) / segs
+		pts.append(Vector2(cos(a), sin(a)) * 5)
+	ring.polygon = pts
+	ring.color = Color(1.0, 1.0, 1.0, 0.6)
+	ring.position = pos
+	game_layer.add_child(ring)
+	var tween = create_tween().set_parallel(true)
+	tween.tween_property(ring, "scale", Vector2(8, 8), 0.4)
+	tween.tween_property(ring, "modulate:a", 0.0, 0.4)
+	tween.tween_callback(ring.queue_free)
 
 func _next_wave():
 	_show_wave_notification("WAVE CLEAR!")
@@ -168,6 +204,30 @@ func _show_wave_notification(text: String):
 	var tween = create_tween()
 	tween.tween_property(wave_notification, "modulate:a", 0.0, 1.5)
 	tween.tween_callback(func(): wave_notification.visible = false)
+
+func _spawn_ambient_particles():
+	var particles = GPUParticles2D.new()
+	particles.amount = 60
+	particles.lifetime = 6.0
+	particles.one_shot = false
+	particles.explosiveness = 0.0
+	particles.position = arena_center
+	particles.process_material = _make_ambient_material()
+	add_child(particles)
+	particles.emitting = true
+
+func _make_ambient_material():
+	var mat = ParticleProcessMaterial.new()
+	mat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	mat.emission_sphere_radius = 280.0
+	mat.initial_velocity_min = 2.0
+	mat.initial_velocity_max = 8.0
+	mat.gravity = Vector3.ZERO
+	mat.scale_min = 0.5
+	mat.scale_max = 1.5
+	mat.color = Color(0.5, 0.7, 1.0, 0.3)
+	mat.lifetime_randomness = 0.8
+	return mat
 
 func _on_restart_button_pressed():
 	get_tree().reload_current_scene()

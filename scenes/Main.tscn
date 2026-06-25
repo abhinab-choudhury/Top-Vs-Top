@@ -111,6 +111,15 @@ offset_bottom = 440.0
 text = "RESTART"
 theme_override_font_sizes/font_size = 24
 
+[node name="LowHealthVignette" type="ColorRect" parent="UI"]
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.8, 0.0, 0.0, 0.0)
+
 [node name="Camera2D" type="Camera2D" parent="." unique_id=736094012]
 
 [connection signal="pressed" from="UI/GameOverScreen/RestartButton" to="." method="_on_restart_button_pressed"]

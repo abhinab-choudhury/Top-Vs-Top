@@ -20,12 +20,11 @@ func _ready():
 	target = get_tree().get_first_node_in_group("player")
 
 func _draw_enemy_shape():
-	var points = PackedVector2Array([
-		Vector2(0, -28),
-		Vector2(20, 0),
-		Vector2(0, 14),
-		Vector2(-20, 0),
-	])
+	var points = PackedVector2Array()
+	var steps = 24
+	for i in range(steps):
+		var a = (2.0 * PI * i) / steps
+		points.append(Vector2(cos(a), sin(a)) * 24.0)
 	top_visual.polygon = points
 	original_color = Color(1.0, 0.25, 0.25)
 	top_visual.color = original_color

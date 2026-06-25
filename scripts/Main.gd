@@ -17,11 +17,13 @@ const SavePath = "user://highscore.cfg"
 @onready var game_layer = $GameLayer
 @onready var camera = $Camera2D
 @onready var low_health_vignette = $UI/LowHealthVignette
+@onready var enemy_stats_container = $UI/EnemyStats
 
 var score: int = 0
 var high_score: int = 0
 var wave: int = 1
 var enemies_alive: int = 0
+var enemy_index: int = 0
 var player: Node2D = null
 var arena_center = Vector2(0, 0)
 var arena_radius = 260.0
@@ -29,6 +31,7 @@ var spin_label_pulse_tween: Tween = null
 
 var sounds: Dictionary = {}
 var bgm_player: AudioStreamPlayer = null
+var enemy_stat_labels: Dictionary = {}
 
 func _ready():
 	game_over_screen.visible = false
@@ -85,6 +88,7 @@ func _update_ui():
 			_stop_low_spin_loop()
 	score_label.text = "Score: %d" % score
 	wave_label.text = "Wave %d" % wave
+	_update_enemy_stats()
 
 func _start_low_spin_loop():
 	var p = sounds.get("low_spin") as AudioStreamPlayer
@@ -118,6 +122,20 @@ func _stop_spin_label_pulse():
 		spin_label_pulse_tween.kill()
 		spin_label_pulse_tween = null
 		spin_label.scale = Vector2.ONE
+
+func _update_enemy_stats():
+	for enemy in enemy_stat_labels:
+		if is_instance_valid(enemy):
+			var sp = int(enemy.spin_speed)
+			var label = enemy_stat_labels[enemy] as Label
+			var max_sp = enemy.get_meta("spawn_spin", 480)
+			label.text = "E%d: %d / %d" % [enemy.get_meta("spawn_idx", 0), sp, max_sp]
+			if sp < max_sp * 0.3:
+				label.modulate = Color.RED
+			elif sp < max_sp * 0.6:
+				label.modulate = Color.YELLOW
+			else:
+				label.modulate = Color.WHITE
 
 func _load_high_score():
 	var cfg = ConfigFile.new()
@@ -188,8 +206,15 @@ func _spawn_enemy(enemy_spin: float, enemy_force: float, enemy_decay: float):
 	enemy.spin_speed = enemy_spin
 	enemy.move_force = enemy_force
 	enemy.spin_decay = enemy_decay
+	enemy.set_meta("spawn_spin", enemy_spin)
+	enemy_index += 1
+	enemy.set_meta("spawn_idx", enemy_index)
 	game_layer.add_child(enemy)
 	enemy.enemy_died.connect(_on_enemy_died.bind(enemy))
+	var label = Label.new()
+	label.text = "E%d: %d" % [enemy_index, int(enemy_spin)]
+	enemy_stats_container.add_child(label)
+	enemy_stat_labels[enemy] = label
 
 func _spawn_pickup():
 	var pickup = PickupScene.instantiate()
@@ -206,6 +231,9 @@ func _on_enemy_died(enemy):
 	_show_score_popup(enemy.position, points)
 	_show_shockwave(enemy.position)
 	play_sfx("enemy_death")
+	if enemy_stat_labels.has(enemy):
+		enemy_stat_labels[enemy].queue_free()
+		enemy_stat_labels.erase(enemy)
 	_spawn_pickup()
 	if enemies_alive <= 0:
 		_next_wave()
@@ -241,6 +269,9 @@ func _clear_all_enemies():
 	for child in game_layer.get_children():
 		if child.is_in_group("tops") and child != player:
 			child.queue_free()
+	for label in enemy_stat_labels.values():
+		label.queue_free()
+	enemy_stat_labels.clear()
 
 func _clear_pickups():
 	for child in game_layer.get_children():

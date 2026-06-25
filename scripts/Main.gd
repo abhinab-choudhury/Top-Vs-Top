@@ -68,7 +68,7 @@ func _process(_delta):
 	_update_ui()
 
 func _update_ui():
-	if player and is_instance_valid(player):
+	if player and is_instance_valid(player) and not player.is_dead:
 		var sp = int(player.spin_speed)
 		spin_label.text = "SPIN: %d" % sp
 		if player.spin_speed < 150:
@@ -301,6 +301,7 @@ func _clear_pickups():
 			child.queue_free()
 
 func _on_player_died():
+	spin_label.text = "SPIN: 0"
 	play_sfx("player_death")
 	_save_high_score()
 	_show_game_over()

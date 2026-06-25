@@ -2,9 +2,9 @@ extends RigidBody2D
 
 @export var max_spin: float = 600.0
 @export var spin_decay: float = 12.0
-@export var move_force: float = 400.0
+@export var move_force: float = 800.0
 @export var boost_amount: float = 120.0
-@export var move_spin_cost: float = 10.0
+@export var move_spin_cost: float = 20.0
 
 var spin_speed: float = 500.0
 var is_dead: bool = false

@@ -157,7 +157,7 @@ func _start_wave():
 	var recovery = max(0.3, 1.0 - (wave - 1) * 0.1)
 	var enemy_count = 1 + floori((wave - 1) / 2)
 	var enemy_spin = 480.0 + (wave - 1) * 40.0
-	var enemy_force = 220.0 + (wave - 1) * 15.0
+	var enemy_force = 350.0 + (wave - 1) * 25.0
 	var enemy_decay = max(6.0, 12.0 - (wave - 1) * 1.0)
 
 	if not player or not is_instance_valid(player):
@@ -167,12 +167,13 @@ func _start_wave():
 		game_layer.add_child(player)
 		player.player_died.connect(_on_player_died)
 		player.player_hit.connect(_on_player_hit)
-		player.spin_speed = player.max_spin
+		player.spin_speed = 0
+		_animate_spin_recovery(player.max_spin)
 	else:
 		player.position = arena_center
-		player.spin_speed = player.max_spin * recovery
 		player.linear_velocity = Vector2.ZERO
 		player.angular_velocity = 0
+		_animate_spin_recovery(player.max_spin * recovery)
 
 	var wave_str = "Wave " + str(wave) + " ("
 	if recovery < 1.0:
@@ -186,6 +187,27 @@ func _start_wave():
 
 	for i in range(3):
 		_spawn_pickup()
+
+func _animate_spin_recovery(target: float):
+	var start_spin = player.spin_speed
+	var diff = target - start_spin
+	if diff <= 0:
+		player.spin_speed = target
+		return
+	var tween = create_tween().set_parallel(true)
+	tween.tween_method(func(v): player.spin_speed = v, start_spin, target, 0.6).set_ease(Tween.EASE_OUT)
+	_show_spin_popup(arena_center + Vector2(0, -40), int(diff))
+
+func _show_spin_popup(pos: Vector2, amount: int):
+	var label = Label.new()
+	label.text = "+%d SPIN" % amount
+	label.modulate = Color(0.3, 1.0, 0.7)
+	label.position = pos - Vector2(40, 0)
+	game_layer.add_child(label)
+	var tween = create_tween().set_parallel(true)
+	tween.tween_property(label, "position", label.position + Vector2(0, -60), 0.8)
+	tween.tween_property(label, "modulate:a", 0.0, 0.8)
+	tween.tween_callback(label.queue_free)
 
 func _on_player_hit():
 	_screen_shake(8, 6)

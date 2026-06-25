@@ -10,8 +10,8 @@ gravity_scale = 0.0
 continuous_cd = 1
 contact_monitor = true
 max_contacts_reported = 4
-linear_damp = 0.5
-angular_damp = 0.1
+linear_damp = 0.15
+angular_damp = 0.05
 script = ExtResource("1_elbre")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=941227388]

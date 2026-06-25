@@ -2,7 +2,6 @@ extends Node2D
 
 const PlayerScene = preload("res://scenes/PlayerTop.tscn")
 const EnemyScene = preload("res://scenes/EnemyTop.tscn")
-const PickupScene = preload("res://scenes/SpinPickup.tscn")
 const SavePath = "user://highscore.cfg"
 
 @onready var spin_label = $UI/SpinLabel
@@ -26,7 +25,7 @@ var enemies_alive: int = 0
 var enemy_index: int = 0
 var player: Node2D = null
 var arena_center = Vector2(0, 0)
-var arena_radius = 260.0
+var arena_radius = 360.0
 var spin_label_pulse_tween: Tween = null
 
 var sounds: Dictionary = {}
@@ -44,7 +43,7 @@ func _ready():
 	bgm_player.play()
 
 func _init_sounds():
-	for name in ["hit", "pickup", "player_death", "enemy_death", "low_spin", "wave_clear", "wave_start"]:
+	for name in ["hit", "player_death", "enemy_death", "low_spin", "wave_clear", "wave_start"]:
 		var p = AudioStreamPlayer.new()
 		p.name = name
 		p.stream = load("res://assets/" + name + ".wav")
@@ -154,7 +153,7 @@ func _start_wave():
 	wave_label.text = "Wave %d" % wave
 	_show_wave_notification("Wave %d" % wave)
 
-	var recovery = max(0.3, 1.0 - (wave - 1) * 0.1)
+	var recovery = max(0.6, 1.0 - (wave - 1) * 0.04)
 	var enemy_count = 1 + floori((wave - 1) / 2)
 	var enemy_spin = 480.0 + (wave - 1) * 40.0
 	var enemy_force = 350.0 + (wave - 1) * 25.0
@@ -173,7 +172,8 @@ func _start_wave():
 		player.position = arena_center
 		player.linear_velocity = Vector2.ZERO
 		player.angular_velocity = 0
-		_animate_spin_recovery(player.max_spin * recovery)
+		var bonus = (wave - 1) * 20.0
+		_animate_spin_recovery(player.max_spin * recovery + bonus)
 
 	var wave_str = "Wave " + str(wave) + " ("
 	if recovery < 1.0:
@@ -184,9 +184,6 @@ func _start_wave():
 	enemies_alive = enemy_count
 	for i in range(enemy_count):
 		_spawn_enemy(enemy_spin, enemy_force, enemy_decay)
-
-	for i in range(3):
-		_spawn_pickup()
 
 func _animate_spin_recovery(target: float):
 	var start_spin = player.spin_speed
@@ -238,14 +235,6 @@ func _spawn_enemy(enemy_spin: float, enemy_force: float, enemy_decay: float):
 	enemy_stats_container.add_child(label)
 	enemy_stat_labels[enemy] = label
 
-func _spawn_pickup():
-	var pickup = PickupScene.instantiate()
-	var angle = randf() * TAU
-	var dist = randf_range(60, arena_radius - 50)
-	pickup.position = arena_center + Vector2(cos(angle), sin(angle)) * dist
-	game_layer.add_child(pickup)
-	pickup.collected.connect(func(): play_sfx("pickup"))
-
 func _on_enemy_died(enemy):
 	var points = 100 * wave
 	score += points
@@ -256,7 +245,6 @@ func _on_enemy_died(enemy):
 	if enemy_stat_labels.has(enemy):
 		enemy_stat_labels[enemy].queue_free()
 		enemy_stat_labels.erase(enemy)
-	_spawn_pickup()
 	if enemies_alive <= 0:
 		_next_wave()
 
@@ -284,7 +272,6 @@ func _next_wave():
 	_show_wave_notification("WAVE %d INCOMING!" % wave)
 	await get_tree().create_timer(1.0).timeout
 	_clear_all_enemies()
-	_clear_pickups()
 	_start_wave()
 
 func _clear_all_enemies():
@@ -294,11 +281,6 @@ func _clear_all_enemies():
 	for label in enemy_stat_labels.values():
 		label.queue_free()
 	enemy_stat_labels.clear()
-
-func _clear_pickups():
-	for child in game_layer.get_children():
-		if child.is_in_group("pickup"):
-			child.queue_free()
 
 func _on_player_died():
 	spin_label.text = "SPIN: 0"
@@ -356,7 +338,7 @@ func _spawn_ambient_particles():
 func _make_ambient_material():
 	var mat = ParticleProcessMaterial.new()
 	mat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	mat.emission_sphere_radius = 280.0
+	mat.emission_sphere_radius = 380.0
 	mat.initial_velocity_min = 2.0
 	mat.initial_velocity_max = 8.0
 	mat.gravity = Vector3.ZERO

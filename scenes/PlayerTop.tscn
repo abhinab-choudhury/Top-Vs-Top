@@ -7,7 +7,7 @@
 radius = 27.166155
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_pb2q7"]
-bounce = 0.4
+bounce = 0.15
 friction = 0.0
 
 [node name="PlayerTop" type="RigidBody2D" unique_id=168404657 groups=["tops"]]

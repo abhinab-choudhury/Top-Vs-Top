@@ -1,6 +1,6 @@
 extends StaticBody2D
 
-@export var radius: float = 300.0
+@export var radius: float = 400.0
 @export var segments: int = 64
 
 var outer_ring: Polygon2D
@@ -22,9 +22,9 @@ func _build_arena():
 	poly.color = Color(0.2, 0.25, 0.45)
 
 	# Radial rings (denser = more floor detail)
-	for r in [50, 100, 150, 200, 250]:
+	for r in [60, 140, 220, 300, 360]:
 		var ring_points = PackedVector2Array()
-		var s = 20 if r < 150 else 40
+		var s = 20 if r < 200 else 40
 		for i in range(s):
 			var a = (2 * PI * i) / s
 			ring_points.append(Vector2(cos(a), sin(a)) * r)

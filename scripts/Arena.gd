@@ -1,6 +1,6 @@
 extends StaticBody2D
 
-@export var radius: float = 300.0
+@export var radius: float = 220.0
 @export var segments: int = 64
 
 func _ready() -> void:

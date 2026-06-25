@@ -19,7 +19,7 @@ var wave: int = 1
 var enemies_alive: int = 0
 var player: Node2D = null
 var arena_center = Vector2(640, 360)
-var arena_radius = 260.0
+var arena_radius = 190.0
 var spin_bar_pulse_tween: Tween = null
 
 func _ready():

@@ -62,11 +62,17 @@ func _start_wave():
 	wave_label.text = "Wave %d" % wave
 	_show_wave_notification("Wave %d" % wave)
 
-	player = PlayerScene.instantiate()
-	player.position = arena_center
-	player.add_to_group("player")
-	game_layer.add_child(player)
-	player.player_died.connect(_on_player_died)
+	if not player or not is_instance_valid(player):
+		player = PlayerScene.instantiate()
+		player.position = arena_center
+		player.add_to_group("player")
+		game_layer.add_child(player)
+		player.player_died.connect(_on_player_died)
+	else:
+		player.position = arena_center
+		player.spin_speed = player.max_spin
+		player.linear_velocity = Vector2.ZERO
+		player.angular_velocity = 0
 
 	var enemy_count = wave
 	enemies_alive = enemy_count
@@ -113,8 +119,14 @@ func _next_wave():
 	wave += 1
 	_show_wave_notification("WAVE %d INCOMING!" % wave)
 	await get_tree().create_timer(1.0).timeout
+	_clear_all_enemies()
 	_clear_pickups()
 	_start_wave()
+
+func _clear_all_enemies():
+	for child in game_layer.get_children():
+		if child.is_in_group("tops") and child != player:
+			child.queue_free()
 
 func _clear_pickups():
 	for child in game_layer.get_children():

@@ -8,6 +8,7 @@ extends RigidBody2D
 
 var spin_speed: float = 500.0
 var is_dead: bool = false
+var decay_paused: bool = false
 
 @onready var trail = $Trail
 @onready var top_visual = $Sprite2D
@@ -66,7 +67,7 @@ func _setup_spin_ring():
 	rtween.tween_property(spin_ring, "rotation", TAU, 1.0)
 
 func _setup_spin_sound():
-	spin_sfx.stream = load("res://assets/spin_loop.wav")
+	spin_sfx.stream = load("res://assets/wav/spin_loop.wav")
 	spin_sfx.volume_db = -18
 	spin_sfx.play()
 
@@ -92,6 +93,8 @@ func _handle_movement(delta):
 		spin_speed -= move_spin_cost * delta
 
 func _decay_spin(delta):
+	if decay_paused:
+		return
 	spin_speed -= spin_decay * delta
 	spin_speed = max(spin_speed, 0)
 

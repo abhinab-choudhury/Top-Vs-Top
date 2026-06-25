@@ -2,6 +2,9 @@ extends Node2D
 
 const PlayerScene = preload("res://scenes/PlayerTop.tscn")
 const EnemyScene = preload("res://scenes/EnemyTop.tscn")
+const EliteEnemyScene = preload("res://scenes/EliteEnemyTop.tscn")
+const PickupScene = preload("res://scenes/SpinPickup.tscn")
+const GameFont = preload("res://assets/fonts/PressStart2P-Regular.ttf")
 const SavePath = "user://highscore.cfg"
 
 @onready var spin_label = $UI/SpinLabel
@@ -10,11 +13,12 @@ const SavePath = "user://highscore.cfg"
 @onready var wave_label = $UI/WaveLabel
 @onready var wave_notification = $UI/WaveNotification
 @onready var game_over_screen = $UI/GameOverScreen
-@onready var game_over_label = $UI/GameOverScreen/GameOverLabel
-@onready var restart_button = $UI/GameOverScreen/RestartButton
-@onready var title_button = $UI/GameOverScreen/TitleButton
+@onready var game_over_label = $UI/GameOverScreen/GameOverPanel/VBox/GameOverTitle
+@onready var game_over_stats = $UI/GameOverScreen/GameOverPanel/VBox/GameOverStats
+@onready var restart_button = $UI/GameOverScreen/GameOverPanel/VBox/RestartButton
+@onready var title_button = $UI/GameOverScreen/GameOverPanel/VBox/TitleButton
 @onready var game_layer = $GameLayer
-@onready var camera = $Camera2D
+@onready var camera_pivot = $CameraPivot
 @onready var low_health_vignette = $UI/LowHealthVignette
 @onready var enemy_stats_container = $UI/EnemyStats
 
@@ -43,17 +47,17 @@ func _ready():
 	bgm_player.play()
 
 func _init_sounds():
-	for snd in ["hit", "player_death", "enemy_death", "low_spin", "wave_clear", "wave_start"]:
+	for snd in ["hit", "pickup", "player_death", "enemy_death", "wave_clear", "wave_start"]:
 		var p = AudioStreamPlayer.new()
 		p.name = snd
-		p.stream = load("res://assets/" + snd + ".wav")
+		p.stream = load("res://assets/wav/" + snd + ".wav")
 		p.bus = &"Master"
 		add_child(p)
 		sounds[snd] = p
 
 	bgm_player = AudioStreamPlayer.new()
 	bgm_player.name = "BGM"
-	bgm_player.stream = load("res://assets/bgm.wav")
+	bgm_player.stream = load("res://assets/wav/bgm.wav")
 	bgm_player.bus = &"Master"
 	add_child(bgm_player)
 
@@ -66,6 +70,18 @@ func play_sfx(snd: String):
 func _process(_delta):
 	_update_ui()
 
+func _unhandled_input(event):
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_F11 or (event.keycode == KEY_ENTER and Input.is_key_pressed(KEY_ALT)):
+			_toggle_fullscreen()
+
+func _toggle_fullscreen():
+	var mode = DisplayServer.window_get_mode()
+	if mode == DisplayServer.WINDOW_MODE_FULLSCREEN:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	else:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+
 func _update_ui():
 	if player and is_instance_valid(player) and not player.is_dead:
 		var sp = int(player.spin_speed)
@@ -74,30 +90,17 @@ func _update_ui():
 			spin_label.modulate = Color.RED
 			_start_spin_label_pulse()
 			_show_vignette()
-			_start_low_spin_loop()
 		elif player.spin_speed < 300:
 			spin_label.modulate = Color.YELLOW
 			_stop_spin_label_pulse()
 			_hide_vignette()
-			_stop_low_spin_loop()
 		else:
 			spin_label.modulate = Color.GREEN
 			_stop_spin_label_pulse()
 			_hide_vignette()
-			_stop_low_spin_loop()
 	score_label.text = "Score: %d" % score
 	wave_label.text = "Wave %d" % wave
 	_update_enemy_stats()
-
-func _start_low_spin_loop():
-	var p = sounds.get("low_spin") as AudioStreamPlayer
-	if p and not p.playing:
-		p.play()
-
-func _stop_low_spin_loop():
-	var p = sounds.get("low_spin") as AudioStreamPlayer
-	if p and p.playing:
-		p.stop()
 
 func _show_vignette():
 	if low_health_vignette.modulate.a < 0.3:
@@ -128,13 +131,22 @@ func _update_enemy_stats():
 			var sp = int(enemy.spin_speed)
 			var label = enemy_stat_labels[enemy] as Label
 			var max_sp = enemy.get_meta("spawn_spin", 480)
-			label.text = "E%d: %d / %d" % [enemy.get_meta("spawn_idx", 0), sp, max_sp]
-			if sp < max_sp * 0.3:
-				label.modulate = Color.RED
-			elif sp < max_sp * 0.6:
-				label.modulate = Color.YELLOW
+			var prefix = "E" if not enemy.get_meta("is_elite", false) else "EL"
+			label.text = "%s%d: %d / %d" % [prefix, enemy.get_meta("spawn_idx", 0), sp, max_sp]
+			if enemy.get_meta("is_elite", false):
+				if sp < max_sp * 0.3:
+					label.modulate = Color(0.8, 0.2, 0.3)
+				elif sp < max_sp * 0.6:
+					label.modulate = Color(0.8, 0.5, 0.8)
+				else:
+					label.modulate = Color(0.7, 0.3, 1.0)
 			else:
-				label.modulate = Color.WHITE
+				if sp < max_sp * 0.3:
+					label.modulate = Color.RED
+				elif sp < max_sp * 0.6:
+					label.modulate = Color.YELLOW
+				else:
+					label.modulate = Color.WHITE
 
 func _load_high_score():
 	var cfg = ConfigFile.new()
@@ -153,8 +165,10 @@ func _start_wave():
 	wave_label.text = "Wave %d" % wave
 	_show_wave_notification("Wave %d" % wave)
 
-	var recovery = max(0.6, 1.0 - (wave - 1) * 0.04)
-	var enemy_count = 1 + floori((wave - 1) / 2.0)
+	var enemy_total = 1 + floori((wave - 1) / 2.0)
+	var elite_count = max(0, min(enemy_total - 1, floori(wave / 3.0)))
+	var red_count = enemy_total - elite_count
+
 	var enemy_spin = 480.0 + (wave - 1) * 40.0
 	var enemy_force = 350.0 + (wave - 1) * 25.0
 	var enemy_decay = max(6.0, 12.0 - (wave - 1) * 1.0)
@@ -167,23 +181,26 @@ func _start_wave():
 		player.player_died.connect(_on_player_died)
 		player.player_hit.connect(_on_player_hit)
 		player.spin_speed = 0
-		_animate_spin_recovery(player.max_spin)
+		_animate_spin_recovery(player.max_spin * 0.6)
 	else:
-		player.position = arena_center
-		player.linear_velocity = Vector2.ZERO
-		player.angular_velocity = 0
-		var bonus = (wave - 1) * 20.0
-		_animate_spin_recovery(player.max_spin * recovery + bonus)
+		player.decay_paused = false
+		var boost = int(player.spin_speed * 1.0)
+		player.spin_speed = min(player.spin_speed + boost, player.max_spin)
+		_show_spin_popup(player.position + Vector2(0, -50), boost)
 
 	var wave_str = "Wave " + str(wave) + " ("
-	if recovery < 1.0:
-		wave_str += str(int(recovery * 100)) + "% spin | "
-	wave_str += str(enemy_count) + " enemies)"
+	wave_str += str(enemy_total) + " enemies)"
+	if elite_count > 0:
+		wave_str += " [ELITE x%d]" % elite_count
 	wave_label.text = wave_str
 
-	enemies_alive = enemy_count
-	for i in range(enemy_count):
-		_spawn_enemy(enemy_spin, enemy_force, enemy_decay)
+	enemies_alive = enemy_total
+	for i in range(red_count):
+		_spawn_enemy(false, enemy_spin, enemy_force, enemy_decay)
+	for i in range(elite_count):
+		_spawn_enemy(true, enemy_spin * 1.5 + 100, enemy_force * 1.2, max(3.0, enemy_decay * 0.6))
+
+	_spawn_pickup()
 
 func _animate_spin_recovery(target: float):
 	var start_spin = player.spin_speed
@@ -192,7 +209,7 @@ func _animate_spin_recovery(target: float):
 		player.spin_speed = target
 		return
 	var tween = create_tween().set_parallel(true)
-	tween.tween_method(func(v): player.spin_speed = v, start_spin, target, 0.6).set_ease(Tween.EASE_OUT)
+	tween.tween_method(func(v): if is_instance_valid(player): player.spin_speed = v, start_spin, target, 0.6).set_ease(Tween.EASE_OUT)
 	_show_spin_popup(arena_center + Vector2(0, -40), int(diff))
 
 func _show_spin_popup(pos: Vector2, amount: int):
@@ -200,6 +217,8 @@ func _show_spin_popup(pos: Vector2, amount: int):
 	label.text = "+%d SPIN" % amount
 	label.modulate = Color(0.3, 1.0, 0.7)
 	label.position = pos - Vector2(40, 0)
+	label.add_theme_font_override("font", GameFont)
+	label.add_theme_font_size_override("font_size", 20)
 	game_layer.add_child(label)
 	var tween = create_tween().set_parallel(true)
 	tween.tween_property(label, "position", label.position + Vector2(0, -60), 0.8)
@@ -210,8 +229,8 @@ func _on_player_hit():
 	_screen_shake(8, 6)
 	play_sfx("hit")
 
-func _spawn_enemy(enemy_spin: float, enemy_force: float, enemy_decay: float):
-	var enemy = EnemyScene.instantiate()
+func _spawn_enemy(elite: bool, enemy_spin: float, enemy_force: float, enemy_decay: float):
+	var enemy = EliteEnemyScene.instantiate() if elite else EnemyScene.instantiate()
 	var pos: Vector2
 	var attempts = 0
 	while attempts < 10:
@@ -228,10 +247,16 @@ func _spawn_enemy(enemy_spin: float, enemy_force: float, enemy_decay: float):
 	enemy.set_meta("spawn_spin", enemy_spin)
 	enemy_index += 1
 	enemy.set_meta("spawn_idx", enemy_index)
+	enemy.set_meta("is_elite", elite)
 	game_layer.add_child(enemy)
 	enemy.enemy_died.connect(_on_enemy_died.bind(enemy))
 	var label = Label.new()
-	label.text = "E%d: %d" % [enemy_index, int(enemy_spin)]
+	var prefix = "E" if not elite else "EL"
+	label.text = "%s%d: %d" % [prefix, enemy_index, int(enemy_spin)]
+	if elite:
+		label.modulate = Color(0.7, 0.3, 1.0)
+	label.add_theme_font_override("font", GameFont)
+	label.add_theme_font_size_override("font_size", 16)
 	enemy_stats_container.add_child(label)
 	enemy_stat_labels[enemy] = label
 
@@ -267,11 +292,15 @@ func _show_shockwave(pos: Vector2):
 func _next_wave():
 	play_sfx("wave_clear")
 	_show_wave_notification("WAVE CLEAR!")
+	if player and is_instance_valid(player) and not player.is_dead:
+		player.decay_paused = true
+		player.move_force *= 1.5
 	await get_tree().create_timer(1.5).timeout
 	wave += 1
 	_show_wave_notification("WAVE %d INCOMING!" % wave)
 	await get_tree().create_timer(1.0).timeout
 	_clear_all_enemies()
+	_clear_pickups()
 	_start_wave()
 
 func _clear_all_enemies():
@@ -290,24 +319,26 @@ func _on_player_died():
 
 func _show_game_over():
 	game_over_screen.visible = true
-	_stop_low_spin_loop()
 	bgm_player.stop()
 	var best = max(score, high_score)
-	game_over_label.text = "GAME OVER\nScore: %d\nWave: %d\nBest: %d" % [score, wave, best]
+	game_over_label.text = "GAME OVER"
+	game_over_stats.text = "Score:  %d\nWave:  %d\nBest:  %d" % [score, wave, best]
 	_screen_shake(15, 10)
 
 func _screen_shake(intensity: float = 15.0, frames: int = 10):
 	var tween = create_tween()
 	for i in range(frames):
-		tween.tween_property(camera, "offset",
+		tween.tween_property(camera_pivot, "position",
 			Vector2(randf_range(-intensity, intensity), randf_range(-intensity, intensity)), 0.05)
-	tween.tween_property(camera, "offset", Vector2.ZERO, 0.1)
+	tween.tween_property(camera_pivot, "position", Vector2.ZERO, 0.1)
 
 func _show_score_popup(pos: Vector2, amount: int):
 	var label = Label.new()
 	label.text = "+%d" % amount
 	label.modulate = Color(1.0, 0.85, 0.1)
 	label.position = pos - Vector2(20, 0)
+	label.add_theme_font_override("font", GameFont)
+	label.add_theme_font_size_override("font_size", 20)
 	game_layer.add_child(label)
 	var tween = create_tween().set_parallel(true)
 	tween.tween_property(label, "position", label.position + Vector2(0, -60), 0.6)
@@ -317,11 +348,13 @@ func _show_score_popup(pos: Vector2, amount: int):
 func _show_wave_notification(text: String):
 	wave_notification.text = text
 	wave_notification.visible = true
+	wave_notification.scale = Vector2(0.7, 0.7)
 	var nc = wave_notification.modulate
 	nc.a = 1.0
 	wave_notification.modulate = nc
-	var tween = create_tween()
-	tween.tween_property(wave_notification, "modulate:a", 0.0, 1.5)
+	var tween = create_tween().set_parallel(true)
+	tween.tween_property(wave_notification, "scale", Vector2(1.0, 1.0), 0.2).set_ease(Tween.EASE_OUT)
+	tween.tween_property(wave_notification, "modulate:a", 0.0, 1.5).set_delay(0.3)
 	tween.tween_callback(func(): wave_notification.visible = false)
 
 func _spawn_ambient_particles():
@@ -334,6 +367,51 @@ func _spawn_ambient_particles():
 	particles.process_material = _make_ambient_material()
 	add_child(particles)
 	particles.emitting = true
+
+func _spawn_pickup():
+	if not player or not is_instance_valid(player) or player.is_dead:
+		return
+	var pickup = PickupScene.instantiate()
+	var pos: Vector2
+	var attempts = 0
+	while attempts < 20:
+		var angle = randf() * TAU
+		var dist = randf_range(60, arena_radius - 40)
+		pos = arena_center + Vector2(cos(angle), sin(angle)) * dist
+		var ok = true
+		if player and pos.distance_to(player.position) < 120:
+			ok = false
+		if ok:
+			for c in game_layer.get_children():
+				if c.is_in_group("pickup") and c.position.distance_to(pos) < 120:
+					ok = false
+					break
+		if ok:
+			break
+		attempts += 1
+	pickup.position = pos
+	game_layer.add_child(pickup)
+	pickup.collected.connect(_on_pickup_collected)
+
+func _on_pickup_collected():
+	play_sfx("pickup")
+	if player and is_instance_valid(player) and not player.is_dead and not _is_game_over():
+		var t = Timer.new()
+		t.name = "NextPickup"
+		t.wait_time = 2.0
+		t.one_shot = true
+		t.timeout.connect(_spawn_pickup)
+		t.timeout.connect(t.queue_free)
+		add_child(t)
+		t.start()
+
+func _is_game_over() -> bool:
+	return game_over_screen.visible
+
+func _clear_pickups():
+	for c in game_layer.get_children():
+		if c.is_in_group("pickup"):
+			c.queue_free()
 
 func _make_ambient_material():
 	var mat = ParticleProcessMaterial.new()

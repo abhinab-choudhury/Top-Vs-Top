@@ -65,7 +65,7 @@ func _setup_spin_ring():
 	rtween.tween_property(spin_ring, "rotation", TAU, 1.0)
 
 func _setup_spin_sound():
-	spin_sfx.stream = load("res://assets/spin_loop.wav")
+	spin_sfx.stream = load("res://assets/wav/spin_loop.wav")
 	spin_sfx.volume_db = -18
 	spin_sfx.play()
 

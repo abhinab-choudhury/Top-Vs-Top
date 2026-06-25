@@ -11,7 +11,7 @@ import wave
 import os
 from dataclasses import dataclass
 
-OUT_DIR = os.path.dirname(os.path.abspath(__file__))
+OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wav")
 SAMPLE_RATE = 22050
 
 @dataclass
@@ -110,23 +110,6 @@ def gen_enemy_death():
         v *= envelope("pop", t, dur)
         samples.append(v)
     write_wav("enemy_death.wav", samples)
-
-
-def gen_low_spin_warning():
-    """Looping low hum — saw-like at 80 Hz."""
-    dur = 0.5
-    n = int(SAMPLE_RATE * dur)
-    samples = []
-    for i in range(n):
-        t = i / SAMPLE_RATE
-        # rough sawtooth: sum of harmonics
-        v = 0
-        for h in range(1, 6):
-            v += sine(80 * h, t) / h
-        v = v * 0.12 + noise() * 0.03
-        v *= envelope("sustain", t, dur)
-        samples.append(v)
-    write_wav("low_spin.wav", samples)
 
 
 def gen_wave_clear():
@@ -237,7 +220,6 @@ def main():
     gen_pickup()
     gen_player_death()
     gen_enemy_death()
-    gen_low_spin_warning()
     gen_wave_clear()
     gen_wave_start()
     gen_spin_loop()

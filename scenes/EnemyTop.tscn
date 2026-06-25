@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://cgg8h6whveq8m"]
+
+[ext_resource type="Script" uid="uid://cvfm4givefk0x" path="res://scripts/EnemyTop.gd" id="1_elbre"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_ydr75"]
+radius = 27.0
+
+[node name="EnemyTop" type="RigidBody2D" unique_id=1833388676 groups=["tops"]]
+gravity_scale = 0.0
+continuous_cd = 1
+contact_monitor = true
+max_contacts_reported = 4
+linear_damp = 0.5
+angular_damp = 0.1
+script = ExtResource("1_elbre")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=941227388]
+shape = SubResource("CircleShape2D_ydr75")
+
+[node name="Polygon2D" type="Polygon2D" parent="." unique_id=21353696]
+
+[node name="Trail" type="GPUParticles2D" parent="." unique_id=49002559]
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

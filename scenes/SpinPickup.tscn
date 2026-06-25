@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://do3c4kworiiqb"]
+
+[ext_resource type="Script" uid="uid://1ncpqcf0v5so" path="res://scripts/SpinPickup.gd" id="1_m47mx"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_p640s"]
+radius = 18.0
+
+[node name="SpinPickup" type="Area2D" unique_id=1516512603]
+script = ExtResource("1_m47mx")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1648343755]
+shape = SubResource("CircleShape2D_p640s")
+
+[node name="Polygon2D" type="Polygon2D" parent="." unique_id=892230775]

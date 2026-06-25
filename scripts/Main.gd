@@ -14,6 +14,7 @@ const PickupScene = preload("res://scenes/SpinPickup.tscn")
 @onready var game_layer = $GameLayer
 @onready var camera = $Camera2D
 @onready var low_health_vignette = $UI/LowHealthVignette
+var sound: Node = null
 
 var score: int = 0
 var wave: int = 1
@@ -26,6 +27,10 @@ var spin_bar_pulse_tween: Tween = null
 func _ready():
 	game_over_screen.visible = false
 	wave_notification.visible = false
+	var sg = preload("res://scripts/SoundGenerator.gd").new()
+	sg.name = "SoundGenerator"
+	add_child(sg)
+	sound = sg
 	_spawn_ambient_particles()
 	_start_wave()
 
@@ -39,14 +44,17 @@ func _update_ui():
 			spin_bar.modulate = Color.RED
 			_start_spin_bar_pulse()
 			_show_vignette()
+			sound.set_low_spin_warning(true)
 		elif player.spin_speed < 300:
 			spin_bar.modulate = Color.YELLOW
 			_stop_spin_bar_pulse()
 			_hide_vignette()
+			sound.set_low_spin_warning(false)
 		else:
 			spin_bar.modulate = Color.GREEN
 			_stop_spin_bar_pulse()
 			_hide_vignette()
+			sound.set_low_spin_warning(false)
 	score_label.text = "Score: %d" % score
 	wave_label.text = "Wave %d" % wave
 
@@ -74,6 +82,7 @@ func _stop_spin_bar_pulse():
 		spin_bar.scale = Vector2.ONE
 
 func _start_wave():
+	sound.play("wave_start")
 	wave_label.text = "Wave %d" % wave
 	_show_wave_notification("Wave %d" % wave)
 
@@ -100,6 +109,7 @@ func _start_wave():
 
 func _on_player_hit():
 	_screen_shake(8, 6)
+	sound.play("hit")
 
 func _spawn_enemy():
 	var enemy = EnemyScene.instantiate()
@@ -122,6 +132,7 @@ func _spawn_pickup():
 	var dist = randf_range(60, arena_radius - 50)
 	pickup.position = arena_center + Vector2(cos(angle), sin(angle)) * dist
 	game_layer.add_child(pickup)
+	pickup.collected.connect(func(): sound.play("pickup"))
 
 func _on_enemy_died(enemy):
 	var points = 100 * wave
@@ -129,6 +140,7 @@ func _on_enemy_died(enemy):
 	enemies_alive -= 1
 	_show_score_popup(enemy.position, points)
 	_show_shockwave(enemy.position)
+	sound.play("enemy_death")
 	_spawn_pickup()
 	if enemies_alive <= 0:
 		_next_wave()
@@ -150,6 +162,7 @@ func _show_shockwave(pos: Vector2):
 	tween.tween_callback(ring.queue_free)
 
 func _next_wave():
+	sound.play("wave_clear")
 	_show_wave_notification("WAVE CLEAR!")
 	await get_tree().create_timer(1.5).timeout
 	wave += 1
@@ -170,6 +183,7 @@ func _clear_pickups():
 			child.queue_free()
 
 func _on_player_died():
+	sound.play("player_death")
 	_show_game_over()
 
 func _show_game_over():

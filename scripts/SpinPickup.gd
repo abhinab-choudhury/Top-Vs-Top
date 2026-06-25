@@ -1,5 +1,7 @@
 extends Area2D
 
+signal collected
+
 @onready var visual = $Polygon2D
 
 func _ready():
@@ -26,6 +28,7 @@ func _animate():
 func _on_body_entered(body):
 	if body.has_method("boost_spin"):
 		body.boost_spin()
+		collected.emit()
 		# Flash effect
 		var tween = create_tween()
 		tween.tween_property(visual, "scale", Vector2(2, 2), 0.1)

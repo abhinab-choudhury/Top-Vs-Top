@@ -100,7 +100,8 @@ func boost_spin():
 func _on_body_entered(body):
 	if body.is_in_group("tops"):
 		var knock_dir = (position - body.position).normalized()
-		apply_central_impulse(knock_dir * 200)
+		apply_central_impulse(knock_dir * 500)
+		apply_torque_impulse(randf_range(-3000, 3000))
 		spin_speed -= 40
 		_hit_flash()
 		emit_signal("player_hit")
@@ -109,13 +110,6 @@ func _hit_flash():
 	var tween = create_tween()
 	tween.tween_property(top_visual, "color", Color.WHITE, 0.0)
 	tween.tween_property(top_visual, "color", original_color, 0.05)
-	_jiggle()
-
-func _jiggle():
-	var tween = create_tween()
-	tween.tween_property(top_visual, "scale", Vector2(1.3, 0.7), 0.05)
-	tween.tween_property(top_visual, "scale", Vector2(0.9, 1.1), 0.05)
-	tween.tween_property(top_visual, "scale", Vector2(1.0, 1.0), 0.05)
 
 func _explode():
 	var explosion = CPUParticles2D.new()

@@ -136,6 +136,12 @@ func _start_wave():
 	wave_label.text = "Wave %d" % wave
 	_show_wave_notification("Wave %d" % wave)
 
+	var recovery = max(0.3, 1.0 - (wave - 1) * 0.1)
+	var enemy_count = 1 + floori((wave - 1) / 2)
+	var enemy_spin = 480.0 + (wave - 1) * 40.0
+	var enemy_force = 220.0 + (wave - 1) * 15.0
+	var enemy_decay = max(6.0, 12.0 - (wave - 1) * 1.0)
+
 	if not player or not is_instance_valid(player):
 		player = PlayerScene.instantiate()
 		player.position = arena_center
@@ -143,16 +149,22 @@ func _start_wave():
 		game_layer.add_child(player)
 		player.player_died.connect(_on_player_died)
 		player.player_hit.connect(_on_player_hit)
+		player.spin_speed = player.max_spin
 	else:
 		player.position = arena_center
-		player.spin_speed = player.max_spin
+		player.spin_speed = player.max_spin * recovery
 		player.linear_velocity = Vector2.ZERO
 		player.angular_velocity = 0
 
-	var enemy_count = wave
+	var wave_str = "Wave " + str(wave) + " ("
+	if recovery < 1.0:
+		wave_str += str(int(recovery * 100)) + "% spin | "
+	wave_str += str(enemy_count) + " enemies)"
+	wave_label.text = wave_str
+
 	enemies_alive = enemy_count
 	for i in range(enemy_count):
-		_spawn_enemy()
+		_spawn_enemy(enemy_spin, enemy_force, enemy_decay)
 
 	for i in range(3):
 		_spawn_pickup()
@@ -161,7 +173,7 @@ func _on_player_hit():
 	_screen_shake(8, 6)
 	play_sfx("hit")
 
-func _spawn_enemy():
+func _spawn_enemy(enemy_spin: float, enemy_force: float, enemy_decay: float):
 	var enemy = EnemyScene.instantiate()
 	var pos: Vector2
 	var attempts = 0
@@ -173,6 +185,9 @@ func _spawn_enemy():
 			break
 		attempts += 1
 	enemy.position = pos
+	enemy.spin_speed = enemy_spin
+	enemy.move_force = enemy_force
+	enemy.spin_decay = enemy_decay
 	game_layer.add_child(enemy)
 	enemy.enemy_died.connect(_on_enemy_died.bind(enemy))
 

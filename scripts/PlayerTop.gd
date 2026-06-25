@@ -64,8 +64,7 @@ func _decay_spin(delta):
 	spin_speed = max(spin_speed, 0)
 
 func _rotate_visual(delta):
-	var visual_speed = max(spin_speed, 60.0)
-	top_visual.rotation += deg_to_rad(visual_speed) * delta
+	top_visual.rotation += deg_to_rad(720.0) * delta
 
 func _check_death():
 	if spin_speed <= 0:

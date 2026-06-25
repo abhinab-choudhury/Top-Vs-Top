@@ -68,7 +68,7 @@ func _start_wave():
 	game_layer.add_child(player)
 	player.player_died.connect(_on_player_died)
 
-	var enemy_count = wave + 1
+	var enemy_count = wave
 	enemies_alive = enemy_count
 	for i in range(enemy_count):
 		_spawn_enemy()

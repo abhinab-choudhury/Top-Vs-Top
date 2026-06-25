@@ -150,7 +150,9 @@ func _show_score_popup(pos: Vector2, amount: int):
 func _show_wave_notification(text: String):
 	wave_notification.text = text
 	wave_notification.visible = true
-	wave_notification.modulate.a = 1.0
+	var nc = wave_notification.modulate
+	nc.a = 1.0
+	wave_notification.modulate = nc
 	var tween = create_tween()
 	tween.tween_property(wave_notification, "modulate:a", 0.0, 1.5)
 	tween.tween_callback(func(): wave_notification.visible = false)

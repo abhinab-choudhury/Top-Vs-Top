@@ -6,6 +6,7 @@ const EliteEnemyScene = preload("res://scenes/EliteEnemyTop.tscn")
 const PickupScene = preload("res://scenes/SpinPickup.tscn")
 const GameFont = preload("res://assets/fonts/PressStart2P-Regular.ttf")
 const SavePath = "user://highscore.cfg"
+const ClickSfx = preload("res://assets/wav/click.wav")
 
 @onready var spin_label = $UI/SpinLabel
 @onready var score_label = $UI/ScoreLabel
@@ -60,6 +61,7 @@ func _init_sounds():
 	bgm_player.stream = load("res://assets/wav/bgm.wav")
 	bgm_player.bus = &"Master"
 	add_child(bgm_player)
+	bgm_player.finished.connect(bgm_player.play)
 
 func play_sfx(snd: String):
 	var p = sounds.get(snd) as AudioStreamPlayer
@@ -426,8 +428,17 @@ func _make_ambient_material():
 	mat.lifetime_randomness = 0.8
 	return mat
 
+func _play_click():
+	var p = AudioStreamPlayer.new()
+	p.stream = ClickSfx
+	add_child(p)
+	p.play()
+	p.finished.connect(p.queue_free)
+
 func _on_restart_button_pressed():
+	_play_click()
 	get_tree().reload_current_scene()
 
 func _on_title_button_pressed():
+	_play_click()
 	get_tree().change_scene_to_file("res://scenes/TitleScene.tscn")

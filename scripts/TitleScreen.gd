@@ -1,8 +1,16 @@
 extends Node2D
 
 const SavePath = "user://highscore.cfg"
+const ClickSfx = preload("res://assets/wav/click.wav")
 
 func _ready():
+	var bgm = AudioStreamPlayer.new()
+	bgm.name = "BgmPlayer"
+	bgm.stream = load("res://assets/wav/game-bgm.wav")
+	bgm.volume_db = -10
+	add_child(bgm)
+	bgm.finished.connect(bgm.play)
+	bgm.play()
 	$UI/PlayButton.pressed.connect(_on_play)
 	var hs = _load_high_score()
 	if hs > 0:
@@ -26,5 +34,13 @@ func _load_high_score() -> int:
 		return cfg.get_value("score", "high", 0)
 	return 0
 
+func _play_click():
+	var p = AudioStreamPlayer.new()
+	p.stream = ClickSfx
+	add_child(p)
+	p.play()
+	p.finished.connect(p.queue_free)
+
 func _on_play():
+	_play_click()
 	get_tree().change_scene_to_file("res://scenes/Main.tscn")

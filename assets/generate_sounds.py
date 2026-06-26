@@ -216,13 +216,13 @@ def gen_spin_loop():
 
 def main():
     print("Generating sound effects for Top vs Top Arena...")
-    gen_hit()
-    gen_pickup()
-    gen_player_death()
-    gen_enemy_death()
-    gen_wave_clear()
-    gen_wave_start()
-    gen_spin_loop()
+    # gen_hit()
+    # gen_pickup()
+    # gen_player_death()
+    # gen_enemy_death()
+    # gen_wave_clear()
+    # gen_wave_start()
+    # gen_spin_loop()
     gen_bgm()
     print("Done! Import .wav files from Godot's FileSystem dock.")
 

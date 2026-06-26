@@ -135,6 +135,7 @@ theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 16
 
 [node name="BodyGame" type="Label" parent="UI/ContentPanel/VBox" unique_id=325626427]
+custom_minimum_size = Vector2(760, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.7, 0.8, 1)
 theme_override_fonts/font = ExtResource("2_font")
@@ -148,6 +149,7 @@ theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 16
 
 [node name="BodyControls" type="Label" parent="UI/ContentPanel/VBox" unique_id=70569653]
+custom_minimum_size = Vector2(760, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.7, 0.8, 1)
 theme_override_fonts/font = ExtResource("2_font")
@@ -161,6 +163,7 @@ theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 16
 
 [node name="BodyTips" type="Label" parent="UI/ContentPanel/VBox" unique_id=11438838]
+custom_minimum_size = Vector2(760, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.7, 0.8, 1)
 theme_override_fonts/font = ExtResource("2_font")
@@ -174,6 +177,7 @@ theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 16
 
 [node name="BodyCreator" type="Label" parent="UI/ContentPanel/VBox" unique_id=343032804]
+custom_minimum_size = Vector2(760, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.7, 0.8, 1)
 theme_override_fonts/font = ExtResource("2_font")

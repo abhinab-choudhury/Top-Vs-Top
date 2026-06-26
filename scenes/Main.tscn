@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://ct5g05rpdbrm2" path="res://scripts/Arena.gd" id="1_elqb8"]
 [ext_resource type="Script" uid="uid://dip5li4xlx317" path="res://scripts/Main.gd" id="1_rvslj"]
 [ext_resource type="FontFile" uid="uid://buoubd1b8s3vy" path="res://assets/fonts/PressStart2P-Regular.ttf" id="2_font"]
-[ext_resource type="CompressedTexture2D" uid="uid://b2ceyuh5vhv3" path="res://icon.svg" id="3_icon"]
+[ext_resource type="Texture2D" uid="uid://b2ceyuh5vhv3" path="res://icon.svg" id="3_icon"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_arena"]
 friction = 0.3
@@ -198,13 +198,11 @@ offset_right = 250.0
 offset_bottom = 200.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_3x6y")
 
-[node name="LogoIcon" type="Sprite2D" parent="UI/GameOverScreen/GameOverPanel"]
-texture = ExtResource("3_icon")
-centered = true
+[node name="LogoIcon" type="Sprite2D" parent="UI/GameOverScreen/GameOverPanel" unique_id=1019169101]
+modulate = Color(1, 1, 1, 0.47843137)
 position = Vector2(250, 200)
 scale = Vector2(3.5, 3.5)
-modulate = Color(1, 1, 1, 0.12)
-mouse_filter = 2
+texture = ExtResource("3_icon")
 
 [node name="VBox" type="VBoxContainer" parent="UI/GameOverScreen/GameOverPanel" unique_id=239879796]
 layout_mode = 1

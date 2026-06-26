@@ -5,7 +5,6 @@
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_pb2q7"]
 friction = 0.3
-bounce = 0.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_h2hfr"]
 radius = 27.166155

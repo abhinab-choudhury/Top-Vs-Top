@@ -10,7 +10,7 @@ func _ready():
 	$UI/ContentPanel/VBox/SectionControls.text = "\n> HOW TO PLAY\n"
 	$UI/ContentPanel/VBox/BodyControls.text = "W / UP    - Move Up\nS / DOWN  - Move Down\nA / LEFT  - Move Left\nD / RIGHT - Move Right\nF11 / ALT+ENTER - Toggle Fullscreen"
 	$UI/ContentPanel/VBox/SectionTips.text = "\n> TIPS\n"
-	$UI/ContentPanel/VBox/BodyTips.text = "- Collect spin pickups to boost your spin\n- Avoid enemy contact — it drains spin\n- Survive each wave to face tougher foes\n- Watch your SPIN meter at the bottom!"
+	$UI/ContentPanel/VBox/BodyTips.text = "- Spin pickups vanish after 8 seconds — grab them fast!\n- Avoid enemy contact — it drains spin\n- Survive each wave to face tougher foes\n- Watch your SPIN meter at the bottom!"
 	$UI/ContentPanel/VBox/SectionCreator.text = "\n> CREATOR\n"
 	$UI/ContentPanel/VBox/BodyCreator.text = "Made by Abhinab Choudhury\nBuilt with Godot 4.6\n@github.com/abhinab-choudhury"
 

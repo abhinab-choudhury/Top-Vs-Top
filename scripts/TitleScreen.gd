@@ -12,6 +12,7 @@ func _ready():
 	bgm.finished.connect(bgm.play)
 	bgm.play()
 	$UI/PlayButton.pressed.connect(_on_play)
+	$UI/AboutButton.pressed.connect(_on_about)
 	var hs = _load_high_score()
 	if hs > 0:
 		$UI/HighScoreLabel.text = "Best: %d" % hs
@@ -40,6 +41,10 @@ func _play_click():
 	add_child(p)
 	p.play()
 	p.finished.connect(p.queue_free)
+
+func _on_about():
+	_play_click()
+	get_tree().change_scene_to_file("res://scenes/AboutScene.tscn")
 
 func _on_play():
 	_play_click()

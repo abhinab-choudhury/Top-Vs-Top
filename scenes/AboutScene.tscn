@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://da3t0xuf20ain" path="res://scripts/AboutScreen.gd" id="1"]
 [ext_resource type="FontFile" uid="uid://buoubd1b8s3vy" path="res://assets/fonts/PressStart2P-Regular.ttf" id="2_font"]
 [ext_resource type="Texture2D" uid="uid://b2ceyuh5vhv3" path="res://icon.svg" id="3_icon"]
+[ext_resource type="Texture2D" uid="uid://bscfnte8qd2tg" path="res://screenshorts/spin-boost.png" id="5_spinboost"]
+[ext_resource type="Texture2D" uid="uid://6r53qx8luw5u" path="res://screenshorts/player-spinmeter.png" id="6_spinmeter"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_back_norm"]
 content_margin_left = 16.0
@@ -105,85 +107,144 @@ text = "BACK"
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -420.0
-offset_top = 30.0
-offset_right = 420.0
-offset_bottom = 660.0
+offset_left = -450.0
+offset_top = 20.0
+offset_right = 450.0
+offset_bottom = 635.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
-[node name="VBox" type="VBoxContainer" parent="UI/ContentPanel" unique_id=812405694]
+[node name="ScrollContainer" type="ScrollContainer" parent="UI/ContentPanel" unique_id=1331753126]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 20.0
-offset_top = 20.0
-offset_right = -20.0
-offset_bottom = -20.0
-theme_override_constants/separation = 8
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
 
-[node name="TitleLabel" type="Label" parent="UI/ContentPanel/VBox" unique_id=1709605748]
+[node name="VBox" type="VBoxContainer" parent="UI/ContentPanel/ScrollContainer" unique_id=1283409515]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="TitleLabel" type="Label" parent="UI/ContentPanel/ScrollContainer/VBox" unique_id=1999982054]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 28
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="SectionGame" type="Label" parent="UI/ContentPanel/VBox" unique_id=478755266]
+[node name="Separator1" type="ColorRect" parent="UI/ContentPanel/ScrollContainer/VBox" unique_id=1000000001]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.4, 0.4, 0.5, 0.3)
+
+[node name="SectionGame" type="Label" parent="UI/ContentPanel/ScrollContainer/VBox" unique_id=101882338]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.7, 1, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 16
 
-[node name="BodyGame" type="Label" parent="UI/ContentPanel/VBox" unique_id=325626427]
-custom_minimum_size = Vector2(760, 0)
+[node name="BodyGame" type="Label" parent="UI/ContentPanel/ScrollContainer/VBox" unique_id=792976940]
+custom_minimum_size = Vector2(820, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.7, 0.8, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 12
 autowrap_mode = 2
 
-[node name="SectionControls" type="Label" parent="UI/ContentPanel/VBox" unique_id=340644382]
+[node name="Separator2" type="ColorRect" parent="UI/ContentPanel/ScrollContainer/VBox" unique_id=1000000002]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.4, 0.4, 0.5, 0.3)
+
+[node name="SectionControls" type="Label" parent="UI/ContentPanel/ScrollContainer/VBox" unique_id=598727187]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.1, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 16
 
-[node name="BodyControls" type="Label" parent="UI/ContentPanel/VBox" unique_id=70569653]
-custom_minimum_size = Vector2(760, 0)
+[node name="BodyControls" type="Label" parent="UI/ContentPanel/ScrollContainer/VBox" unique_id=479884702]
+custom_minimum_size = Vector2(820, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.7, 0.8, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 12
 autowrap_mode = 2
 
-[node name="SectionTips" type="Label" parent="UI/ContentPanel/VBox" unique_id=1093624070]
+[node name="Separator3" type="ColorRect" parent="UI/ContentPanel/ScrollContainer/VBox" unique_id=1000000003]
+custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 1, 0.7, 1)
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 16
+color = Color(0.4, 0.4, 0.5, 0.3)
 
-[node name="BodyTips" type="Label" parent="UI/ContentPanel/VBox" unique_id=11438838]
-custom_minimum_size = Vector2(760, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.7, 0.8, 1)
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 12
-autowrap_mode = 2
-
-[node name="SectionCreator" type="Label" parent="UI/ContentPanel/VBox" unique_id=1199683118]
+[node name="SectionWaves" type="Label" parent="UI/ContentPanel/ScrollContainer/VBox" unique_id=1217606057]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.6, 0.6, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 16
 
-[node name="BodyCreator" type="Label" parent="UI/ContentPanel/VBox" unique_id=343032804]
-custom_minimum_size = Vector2(760, 0)
+[node name="BodyWaves" type="Label" parent="UI/ContentPanel/ScrollContainer/VBox" unique_id=495218931]
+custom_minimum_size = Vector2(820, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.7, 0.8, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 12
 autowrap_mode = 2
 
-[node name="VSeparator" type="Control" parent="UI/ContentPanel/VBox" unique_id=1429673621]
-custom_minimum_size = Vector2(0, 8)
+[node name="Separator5" type="ColorRect" parent="UI/ContentPanel/ScrollContainer/VBox" unique_id=1000000005]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.4, 0.4, 0.5, 0.3)
+
+[node name="SectionSpin" type="Label" parent="UI/ContentPanel/ScrollContainer/VBox" unique_id=1832644060]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.7, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 16
+
+[node name="BodySpin" type="Label" parent="UI/ContentPanel/ScrollContainer/VBox" unique_id=191131079]
+custom_minimum_size = Vector2(820, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.7, 0.8, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 2
+
+[node name="SectionScreenshot2" type="TextureRect" parent="UI/ContentPanel/ScrollContainer/VBox" unique_id=854312088]
+custom_minimum_size = Vector2(820, 200)
+layout_mode = 2
+texture = ExtResource("6_spinmeter")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BodySpinPickup" type="Label" parent="UI/ContentPanel/ScrollContainer/VBox" unique_id=191131080]
+custom_minimum_size = Vector2(820, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.7, 0.8, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 2
+
+[node name="SectionScreenshot3" type="TextureRect" parent="UI/ContentPanel/ScrollContainer/VBox" unique_id=247864228]
+custom_minimum_size = Vector2(820, 200)
+layout_mode = 2
+texture = ExtResource("5_spinboost")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SectionCreator" type="Label" parent="UI/ContentPanel/ScrollContainer/VBox" unique_id=1213818662]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.6, 0.6, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 16
+
+[node name="BodyCreator" type="Label" parent="UI/ContentPanel/ScrollContainer/VBox" unique_id=173054784]
+custom_minimum_size = Vector2(820, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.7, 0.8, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 2
+
+[node name="BottomSpacer" type="Control" parent="UI/ContentPanel/ScrollContainer/VBox" unique_id=1000000008]
+custom_minimum_size = Vector2(0, 24)
 layout_mode = 2

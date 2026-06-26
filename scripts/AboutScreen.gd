@@ -4,15 +4,22 @@ const ClickSfx = preload("res://assets/wav/click.wav")
 
 func _ready():
 	$UI/BackButton.pressed.connect(_on_back)
-	$UI/ContentPanel/VBox/TitleLabel.text = "ABOUT"
-	$UI/ContentPanel/VBox/SectionGame.text = "> ABOUT THE GAME\n"
-	$UI/ContentPanel/VBox/BodyGame.text = "Top Vs Top Arena is a fast-paced spinning top battle game. Survive waves of enemy tops in a circular arena. Keep your spin alive to stay in the fight!"
-	$UI/ContentPanel/VBox/SectionControls.text = "\n> HOW TO PLAY\n"
-	$UI/ContentPanel/VBox/BodyControls.text = "W / UP    - Move Up\nS / DOWN  - Move Down\nA / LEFT  - Move Left\nD / RIGHT - Move Right\nF11 / ALT+ENTER - Toggle Fullscreen"
-	$UI/ContentPanel/VBox/SectionTips.text = "\n> TIPS\n"
-	$UI/ContentPanel/VBox/BodyTips.text = "- Spin pickups vanish after 8 seconds — grab them fast!\n- Avoid enemy contact — it drains spin\n- Survive each wave to face tougher foes\n- Watch your SPIN meter at the bottom!"
-	$UI/ContentPanel/VBox/SectionCreator.text = "\n> CREATOR\n"
-	$UI/ContentPanel/VBox/BodyCreator.text = "Made by Abhinab Choudhury\nBuilt with Godot 4.6\n@github.com/abhinab-choudhury"
+	$UI/ContentPanel/ScrollContainer/VBox/TitleLabel.text = "ABOUT"
+	$UI/ContentPanel/ScrollContainer/VBox/SectionGame.text = "> ABOUT THE GAME"
+	$UI/ContentPanel/ScrollContainer/VBox/BodyGame.text = "Survive waves of enemy tops in a circular arena. Your spin decays over time. If spin hits 0, you're out. Defeat all enemies each wave to advance."
+
+	$UI/ContentPanel/ScrollContainer/VBox/SectionControls.text = "> CONTROLS"
+	$UI/ContentPanel/ScrollContainer/VBox/BodyControls.text = "→ WASD / Arrow Keys — Move (costs spin)\n→ F11 / Alt+Enter — Toggle Fullscreen"
+
+	$UI/ContentPanel/ScrollContainer/VBox/SectionWaves.text = "> WAVES & SCORING"
+	$UI/ContentPanel/ScrollContainer/VBox/BodyWaves.text = "Each wave spawns more enemies (+1 every 2 waves). Elite enemies (purple) appear from wave 3.\n\nPoints per kill:\n→ Regular: 75 x wave\n→ Elite: 200 x wave\n\nDefeat all enemies to clear a wave. Between waves, your spin is paused briefly and you get a boost."
+
+	$UI/ContentPanel/ScrollContainer/VBox/SectionSpin.text = "> SPIN"
+	$UI/ContentPanel/ScrollContainer/VBox/BodySpin.text = "Your spin: starts at 500, caps at 600. Decays 12/sec base, +20/sec while moving.\n\nCollision cost: you lose 40, enemy loses 50.\n\nSpin meter:\n→ Green: spin > 300 (safe)\n→ Yellow: spin > 150 (warning)\n→ Red: spin < 150 (pulsing danger!)"
+	$UI/ContentPanel/ScrollContainer/VBox/BodySpinPickup.text = "Spin Boost: \n→ White ring spawns each wave, lasts 8 sec\n→ +120 boost (capped at 600)\n→ Player only — enemies can't grab it\n→ Next one spawns 2s after pickup"
+
+	$UI/ContentPanel/ScrollContainer/VBox/SectionCreator.text = "> CREATOR"
+	$UI/ContentPanel/ScrollContainer/VBox/BodyCreator.text = "Made by Abhinab & Priti"
 
 func _play_click():
 	var p = AudioStreamPlayer.new()

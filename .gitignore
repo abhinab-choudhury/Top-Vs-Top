@@ -3,6 +3,7 @@
 export_credentials.cfg
 
 # Export builds
+*.x86_64
 *.exe
 *.pck
 *.console.exe

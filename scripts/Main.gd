@@ -263,7 +263,8 @@ func _spawn_enemy(elite: bool, enemy_spin: float, enemy_force: float, enemy_deca
 	enemy_stat_labels[enemy] = label
 
 func _on_enemy_died(enemy):
-	var points = 100 * wave
+	var is_elite = enemy.get_meta("is_elite", false)
+	var points = (200 if is_elite else 75) * wave
 	score += points
 	enemies_alive -= 1
 	_show_score_popup(enemy.position, points)
@@ -441,4 +442,5 @@ func _on_restart_button_pressed():
 
 func _on_title_button_pressed():
 	_play_click()
+	BgmManager.start()
 	get_tree().change_scene_to_file("res://scenes/TitleScene.tscn")

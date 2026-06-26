@@ -4,13 +4,6 @@ const SavePath = "user://highscore.cfg"
 const ClickSfx = preload("res://assets/wav/click.wav")
 
 func _ready():
-	var bgm = AudioStreamPlayer.new()
-	bgm.name = "BgmPlayer"
-	bgm.stream = load("res://assets/wav/game-bgm.wav")
-	bgm.volume_db = -10
-	add_child(bgm)
-	bgm.finished.connect(bgm.play)
-	bgm.play()
 	$UI/PlayButton.pressed.connect(_on_play)
 	$UI/AboutButton.pressed.connect(_on_about)
 	var hs = _load_high_score()
@@ -48,4 +41,5 @@ func _on_about():
 
 func _on_play():
 	_play_click()
+	BgmManager.stop()
 	get_tree().change_scene_to_file("res://scenes/Main.tscn")

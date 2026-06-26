@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://c3usumos0iwlj" path="res://scripts/TitleScreen.gd" id="1_title"]
 [ext_resource type="FontFile" uid="uid://buoubd1b8s3vy" path="res://assets/fonts/PressStart2P-Regular.ttf" id="2_font"]
+[ext_resource type="CompressedTexture2D" uid="uid://b2ceyuh5vhv3" path="res://icon.svg" id="3_icon"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_norm"]
 content_margin_left = 32.0
@@ -60,6 +61,14 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.06, 0.06, 0.12, 1)
+
+[node name="LogoIcon" type="Sprite2D" parent="."]
+texture = ExtResource("3_icon")
+centered = true
+position = Vector2(640, 360)
+scale = Vector2(5, 5)
+modulate = Color(1, 1, 1, 0.12)
+mouse_filter = 2
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=908855763]
 

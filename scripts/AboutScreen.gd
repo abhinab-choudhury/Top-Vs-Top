@@ -19,7 +19,10 @@ func _ready():
 	$UI/ContentPanel/ScrollContainer/VBox/BodySpinPickup.text = "Spin Boost: \n→ White ring spawns each wave, lasts 8 sec\n→ +120 boost (capped at 600)\n→ Player only — enemies can't grab it\n→ Next one spawns 2s after pickup"
 
 	$UI/ContentPanel/ScrollContainer/VBox/SectionCreator.text = "> CREATOR"
-	$UI/ContentPanel/ScrollContainer/VBox/BodyCreator.text = "Made by Abhinab & Priti"
+	var creator = $UI/ContentPanel/ScrollContainer/VBox/BodyCreator
+	creator.text = "Abhinab Choudhury — github.com/abhinab-choudhury\nPriti Karmakar — github.com/priti-km"
+	creator.add_theme_constant_override("line_separation", 8)
+	creator.gui_input.connect(_on_creator_click.bind(creator))
 
 func _play_click():
 	var p = AudioStreamPlayer.new()
@@ -27,6 +30,14 @@ func _play_click():
 	add_child(p)
 	p.play()
 	p.finished.connect(p.queue_free)
+
+func _on_creator_click(event: InputEvent, creator: Label):
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var line = int(event.position.y / creator.get_line_height())
+		if line == 0:
+			OS.shell_open("https://github.com/abhinab-choudhury")
+		elif line == 1:
+			OS.shell_open("https://github.com/priti-km")
 
 func _on_back():
 	_play_click()

@@ -156,22 +156,6 @@ offset_bottom = 690.0
 theme_override_colors/font_color = Color(0.37413925, 0.37413928, 0.37413922, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 14
-text = "Made with Godot 4.6"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="CreditsLabel2" type="Label" parent="UI" unique_id=233672270]
-modulate = Color(0.4, 0.4, 0.5, 1)
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -200.0
-offset_top = 650.0
-offset_right = 200.0
-offset_bottom = 690.0
-theme_override_colors/font_color = Color(0.44291073, 0.4429108, 0.4429106, 1)
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 14
-text = "Made with Godot 4.6"
+text = "Made with Godot 4"
 horizontal_alignment = 1
 vertical_alignment = 1

@@ -179,6 +179,7 @@ func _start_wave():
 		player = PlayerScene.instantiate()
 		player.position = arena_center
 		player.add_to_group("player")
+		player.virtual_joystick = $UI/VirtualJoystick
 		game_layer.add_child(player)
 		player.player_died.connect(_on_player_died)
 		player.player_hit.connect(_on_player_hit)
@@ -203,6 +204,9 @@ func _start_wave():
 		_spawn_enemy(true, enemy_spin * 1.5 + 100, enemy_force * 1.2, max(3.0, enemy_decay * 0.6))
 
 	_spawn_pickup()
+
+	if wave == 1:
+		_show_controls_hint()
 
 func _animate_spin_recovery(target: float):
 	var start_spin = player.spin_speed
@@ -322,6 +326,7 @@ func _on_player_died():
 
 func _show_game_over():
 	game_over_screen.visible = true
+	$UI/VirtualJoystick.hide()
 	bgm_player.stop()
 	var best = max(score, high_score)
 	game_over_label.text = "GAME OVER"
@@ -395,6 +400,25 @@ func _spawn_pickup():
 	pickup.position = pos
 	game_layer.add_child(pickup)
 	pickup.collected.connect(_on_pickup_collected)
+
+func _show_controls_hint():
+	await get_tree().create_timer(2.5).timeout
+	if not is_instance_valid(player) or player.is_dead:
+		return
+	var hint = Label.new()
+	hint.name = "ControlsHint"
+	hint.text = "WASD / Arrows — Move\nTouch — Drag joystick"
+	hint.add_theme_font_override("font", GameFont)
+	hint.add_theme_font_size_override("font_size", 18)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hint.modulate = Color(0.7, 0.7, 0.8, 1)
+	hint.position = Vector2(390, 420)
+	hint.size = Vector2(500, 60)
+	$UI.add_child(hint)
+	var tween = create_tween().set_parallel(true)
+	tween.tween_property(hint, "modulate:a", 0.0, 2.0).set_delay(3.5)
+	tween.tween_callback(hint.queue_free)
 
 func _on_pickup_collected():
 	play_sfx("pickup")

@@ -9,6 +9,7 @@ extends RigidBody2D
 var spin_speed: float = 500.0
 var is_dead: bool = false
 var decay_paused: bool = false
+var virtual_joystick: Node = null
 
 @onready var trail = $Trail
 @onready var top_visual = $Sprite2D
@@ -88,6 +89,10 @@ func _handle_movement(delta):
 		dir.y += 1
 	if Input.is_action_pressed("ui_up") or Input.is_key_pressed(KEY_W):
 		dir.y -= 1
+
+	if dir == Vector2.ZERO and virtual_joystick:
+		dir = virtual_joystick.direction
+
 	if dir != Vector2.ZERO:
 		apply_central_force(dir.normalized() * move_force)
 		spin_speed -= move_spin_cost * delta

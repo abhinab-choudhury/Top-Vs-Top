@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://dip5li4xlx317" path="res://scripts/Main.gd" id="1_rvslj"]
 [ext_resource type="FontFile" uid="uid://buoubd1b8s3vy" path="res://assets/fonts/PressStart2P-Regular.ttf" id="2_font"]
 [ext_resource type="Texture2D" uid="uid://b2ceyuh5vhv3" path="res://icon.svg" id="3_icon"]
+[ext_resource type="PackedScene" path="res://scenes/VirtualJoystick.tscn" id="4_joystick"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_arena"]
 friction = 0.3
@@ -256,6 +257,8 @@ text = "HOME"
 [node name="CameraPivot" type="Node2D" parent="." unique_id=736094011]
 
 [node name="Camera2D" type="Camera2D" parent="CameraPivot" unique_id=736094012]
+
+[node name="VirtualJoystick" parent="UI" instance=ExtResource("4_joystick")]
 
 [connection signal="pressed" from="UI/GameOverScreen/GameOverPanel/VBox/RestartButton" to="." method="_on_restart_button_pressed"]
 [connection signal="pressed" from="UI/GameOverScreen/GameOverPanel/VBox/TitleButton" to="." method="_on_title_button_pressed"]
